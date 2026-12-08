@@ -1,0 +1,160 @@
+<div class="tab-partidos">
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- HEADER -->
+  <div class="tab-header">
+    <div class="info-partidos">
+      <span class="badge">{{ partidos().length }} partidos</span>
+      <span class="badge">{{ jornadas.length }} jornadas</span>
+      <span class="badge">{{ equipos().length }} equipos</span>
+    </div>
+
+    <div class="acciones">
+      <button class="btn-danger" (click)="eliminarTodos()" *ngIf="partidos().length > 0">
+        🗑️ Eliminar todos
+      </button>
+      <button class="btn-primary" (click)="mostrarGenerador.set(!mostrarGenerador())">
+        {{ mostrarGenerador() ? '✖ Cancelar' : '⚡ Generar partidos' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- GENERADOR -->
+  <div class="generador-card" *ngIf="mostrarGenerador()">
+    <h3>⚡ Generar partidos automáticamente</h3>
+    <p>Se generarán enfrentamientos todos contra todos usando tus horarios disponibles</p>
+
+    <div class="form-generador">
+      <div class="form-group">
+        <label>📅 Fecha de inicio del torneo</label>
+        <input type="date" class="input" [(ngModel)]="fechaInicio">
+      </div>
+
+      <div class="form-group checkbox-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="incluirVuelta">
+          <span>Incluir vuelta (partidos de ida y vuelta)</span>
+        </label>
+      </div>
+
+      <div class="alerta-info">
+        ℹ️ Se usarán los horarios definidos en la pestaña <strong>Horarios</strong>
+      </div>
+
+      <button class="btn-primary large" (click)="generarPartidos()" [disabled]="cargando()">
+        {{ cargando() ? 'Generando...' : '⚡ Generar todos los partidos' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- FILTROS DE JORNADA -->
+  <div class="filtros" *ngIf="partidos().length > 0">
+    <button class="chip" [class.active]="filtroJornada() === null" (click)="filtroJornada.set(null)">
+      Todas
+    </button>
+    <button
+      *ngFor="let j of jornadas"
+      class="chip"
+      [class.active]="filtroJornada() === j"
+      (click)="filtroJornada.set(j)">
+      Jornada {{ j }}
+    </button>
+  </div>
+
+  <!-- LISTA DE PARTIDOS -->
+  <div class="loading" *ngIf="cargando()">Cargando partidos...</div>
+
+  <div class="partidos-lista" *ngIf="!cargando()">
+    <div class="partido-card" *ngFor="let p of partidosFiltrados">
+
+      <div class="partido-meta">
+        <span class="jornada">J{{ p.jornada }}</span>
+        <span class="fecha">{{ formatearFecha(p.fecha) }}</span>
+        <span class="hora">{{ formatearHora(p.hora) }}</span>
+        <span class="estado" [class]="getEstadoClass(p.estado)">{{ p.estado }}</span>
+      </div>
+
+      <div class="partido-equipos">
+        <div class="equipo local">
+          <span class="equipo-nombre">{{ p.local?.nombre || 'Local' }}</span>
+        </div>
+
+        <div class="versus">VS</div>
+
+        <div class="equipo visitante">
+          <span class="equipo-nombre">{{ p.visitante?.nombre || 'Visitante' }}</span>
+        </div>
+      </div>
+
+      <div class="partido-info">
+        <span *ngIf="p.cancha">🏟️ {{ p.cancha }}</span>
+        <span *ngIf="p.arbitro">👨‍⚖️ {{ p.arbitro.nombre }}</span>
+        <span *ngIf="!p.arbitro" class="sin-arbitro">Sin árbitro asignado</span>
+      </div>
+
+      <div class="partido-acciones">
+        <button class="btn-icon" title="Eliminar" (click)="eliminarPartido(p.id!)">🗑️</button>
+      </div>
+
+    </div>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="partidosFiltrados.length === 0">
+      <span class="empty-icono">⚽</span>
+      <h3>No hay partidos {{ partidos().length > 0 ? 'en esta jornada' : 'generados' }}</h3>
+      <p *ngIf="partidos().length === 0">
+        Genera los partidos automáticamente usando tus horarios disponibles
+      </p>
+    </div>
+  </div>
+
+  <!-- En tab-partidos.component.html, después del header -->
+
+    <div class="acciones">
+    <button class="btn-secondary" (click)="mostrarExportar.set(!mostrarExportar())">
+        📥 Exportar PDF
+    </button>
+    <button class="btn-primary" (click)="mostrarGenerador.set(!mostrarGenerador())">
+        {{ mostrarGenerador() ? '✖ Cancelar' : '⚡ Generar partidos' }}
+    </button>
+    </div>
+
+    <!-- Panel de exportación -->
+    <div class="exportar-panel" *ngIf="mostrarExportar()">
+    <h3>📥 Exportar Calendario</h3>
+
+    <div class="opciones-exportar">
+        <button class="opcion" (click)="exportarCalendarioCompleto()">
+        <span class="opcion-icono">📄</span>
+        <div>
+            <span class="opcion-titulo">Calendario completo</span>
+            <span class="opcion-detalle">Todos los partidos en un PDF</span>
+        </div>
+        </button>
+
+        <button class="opcion" (click)="exportarTodasJornadas()">
+        <span class="opcion-icono">📚</span>
+        <div>
+            <span class="opcion-titulo">Todas las jornadas</span>
+            <span class="opcion-detalle">Una página por jornada</span>
+        </div>
+        </button>
+    </div>
+
+    <!-- Exportar jornada específica -->
+    <div class="jornadas-exportar" *ngIf="jornadas.length > 0">
+        <label>O exporta una jornada específica:</label>
+        <div class="jornadas-grid">
+        <button
+            *ngFor="let j of jornadas"
+            class="btn-jornada"
+            (click)="exportarJornada(j)">
+            Jornada {{ j }}
+        </button>
+        </div>
+    </div>
+    </div>
+
+</div>

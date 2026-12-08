@@ -1,0 +1,27 @@
+/* admin-layout.component.css */
+
+.main-content {
+  min-height: 100vh;
+  padding: 80px 16px 16px;   /* 👈 más espacio arriba para el hamburger */
+  background: #f5f7fa;
+  box-sizing: border-box;    /* 👈 incluye padding en el ancho */
+  overflow-x: hidden;        /* 👈 evita scroll horizontal */
+  width: 100%;               /* 👈 ocupa todo el ancho */
+  transition: padding 0.3s, margin 0.3s;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .main-content {
+    padding: 24px 24px 24px 80px;   /* 👈 deja espacio para el hamburger */
+  }
+}
+
+/* Desktop: sidebar fijo de 280px */
+@media (min-width: 1024px) {
+  .main-content {
+    margin-left: 280px;              /* 👈 respeta el sidebar */
+    padding: 24px 32px;
+    width: calc(100% - 280px);       /* 👈 ancho correcto */
+  }
+}

@@ -1,0 +1,86 @@
+<div class="gestion">
+  <header class="gestion-header">
+    <h1>👥 Gestión de Usuarios</h1>
+    <p>Administra roles y estados de los usuarios del sistema</p>
+  </header>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <button [class.active]="filtro() === 'todos'" (click)="cambiarFiltro('todos')">
+      Todos ({{ usuarios().length }})
+    </button>
+    <button [class.active]="filtro() === 'pendiente'" (click)="cambiarFiltro('pendiente')">
+      Pendientes ({{ totalPendientes() }})
+    </button>
+    <button [class.active]="filtro() === 'activo'" (click)="cambiarFiltro('activo')">
+      Activos ({{ totalActivos() }})
+    </button>
+  </div>
+
+  <!-- Mensajes -->
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- Loading -->
+  <div *ngIf="cargando()" class="loading">Cargando usuarios...</div>
+
+  <!-- Tabla / Cards -->
+  <div class="tabla-container" *ngIf="!cargando()">
+    <div class="usuario-card" *ngFor="let u of usuariosFiltrados()">
+
+      <div class="usuario-info">
+        <div class="avatar">{{ u.nombre.charAt(0).toUpperCase() }}</div>
+        <div>
+          <strong>{{ u.nombre }}</strong>
+          <small>{{ u.email }}</small>
+          <div class="tags">
+            <span class="tag" [class]="'rol-' + u.rol.toLowerCase()">{{ u.rol }}</span>
+            <span class="tag" [class]="'estado-' + u.estado">{{ u.estado }}</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="usuario-acciones">
+
+        <!-- 🔹 USUARIOS PENDIENTES: Aprobar / Rechazar -->
+        <ng-container *ngIf="u.estado === 'pendiente'">
+          <button class="btn-approve" (click)="aprobar(u, 'ADMIN')">
+            ✅ Aprobar como ADMIN
+          </button>
+          <button class="btn-approve-arb" (click)="aprobar(u, 'ARBITRO')">
+            ✅ Aprobar como ÁRBITRO
+          </button>
+          <button class="btn-reject" (click)="rechazar(u)">
+            ❌ Rechazar
+          </button>
+        </ng-container>
+
+        <!-- 🔹 USUARIOS ACTIVOS: Editar rol / Eliminar (solo SUPER_ADMIN) -->
+        <ng-container *ngIf="u.estado === 'activo' && esSuperAdmin">
+          <button class="btn-change" (click)="cambiarRol(u)">
+            🔄 Cambiar rol
+          </button>
+          <button class="btn-delete" (click)="eliminar(u)">
+            🗑️ Eliminar
+          </button>
+        </ng-container>
+
+        <!-- 🔹 USUARIOS RECHAZADOS: Reactivar / Eliminar -->
+        <ng-container *ngIf="u.estado === 'rechazado' && esSuperAdmin">
+          <button class="btn-approve" (click)="aprobar(u, 'ARBITRO')">
+            ✅ Reactivar
+          </button>
+          <button class="btn-delete" (click)="eliminar(u)">
+            🗑️ Eliminar
+          </button>
+        </ng-container>
+
+      </div>
+
+    </div>
+
+    <div class="empty-state" *ngIf="usuariosFiltrados().length === 0">
+      <p>No hay usuarios en este filtro</p>
+    </div>
+  </div>
+</div>

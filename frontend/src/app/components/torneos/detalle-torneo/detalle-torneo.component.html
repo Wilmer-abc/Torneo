@@ -1,0 +1,95 @@
+<div class="detalle-container" *ngIf="torneo()">
+
+  <header class="detalle-header">
+    <a routerLink="/admin/torneos" class="btn-volver">← Volver</a>
+    <div class="titulo-container">
+      <h1>🏆 {{ torneo()!.nombre }} {{ torneo()!.anio }}</h1>
+      <span class="torneo-estado">{{ getEstadoLabel(torneo()!.estado) }}</span>
+    </div>
+    <a [routerLink]="['/admin/torneos', torneo()!.id, 'editar']" class="btn-editar">
+      ✏️ Editar
+    </a>
+  </header>
+
+  <!-- Link de inscripción pública -->
+  <div class="link-inscripcion" *ngIf="torneo()!.estado === 'inscripcion'">
+    <div class="link-header">
+      <h3>📝 Link de Inscripción Pública</h3>
+      <p>Comparte este link con los equipos para que se inscriban</p>
+    </div>
+
+    <div *ngIf="!inscripcion(); else linkActivo" class="link-vacio">
+      <button class="btn-generar" (click)="generarCodigo()">
+        🔗 Generar link de inscripción
+      </button>
+    </div>
+
+    <ng-template #linkActivo>
+      <div class="link-activo">
+        <div class="link-codigo">
+          <code>{{ getLinkInscripcion() }}</code>
+        </div>
+        <div class="link-acciones">
+          <button class="btn-copiar" (click)="copiarLink()">
+            {{ codigoCopiado() ? '✅ Copiado' : '📋 Copiar' }}
+          </button>
+          <button class="btn-whatsapp" (click)="compartirWhatsApp()">
+            📱 Compartir por WhatsApp
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Tabs -->
+  <nav class="tabs-nav">
+    <button
+      *ngFor="let tab of tabs"
+      class="tab-btn"
+      [class.active]="tabActivo() === tab.id"
+      (click)="tabActivo.set(tab.id)">
+      <span>{{ tab.icon }}</span>
+      <span>{{ tab.label }}</span>
+    </button>
+  </nav>
+
+  <!-- Contenido -->
+  <div class="tab-content">
+    <ng-container [ngSwitch]="tabActivo()">
+
+      <div *ngSwitchCase="'arbitros'">
+        <app-tab-arbitros [torneoId]="torneo()!.id!"></app-tab-arbitros>
+      </div>
+
+      <div *ngSwitchCase="'equipos'">
+        <app-tab-equipos [torneoId]="torneo()!.id!"></app-tab-equipos>
+      </div>
+
+      <div *ngSwitchCase="'horarios'">
+        <app-tab-horarios [torneoId]="torneo()!.id!"></app-tab-horarios>
+      </div>
+
+      <div *ngSwitchCase="'partidos'">
+        <app-tab-partidos [torneoId]="torneo()!.id!"></app-tab-partidos>
+      </div>
+
+      <div *ngSwitchCase="'posiciones'" class="tab-placeholder">
+        📊 Tabla de Posiciones — Próximamente (Fase 5)
+      </div>
+
+      <div *ngSwitchCase="'goleadores'" class="tab-placeholder">
+        🥇 Goleadores — Próximamente (Fase 5)
+      </div>
+
+      <div *ngSwitchCase="'eliminatorias'" class="tab-placeholder">
+        🏆 Eliminatorias — Próximamente (Fase 6)
+      </div>
+
+      <div *ngSwitchCase="'multas'" class="tab-placeholder">
+        💰 Multas — Próximamente (Fase 6)
+      </div>
+
+    </ng-container>
+  </div>
+
+</div>

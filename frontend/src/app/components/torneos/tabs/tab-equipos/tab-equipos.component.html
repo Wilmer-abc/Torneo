@@ -1,0 +1,61 @@
+<div class="tab-equipos">
+
+  <div class="tab-header">
+    <div class="filtros">
+      <button [class.active]="filtro() === 'todos'" (click)="filtro.set('todos')">
+        Todos ({{ equipos().length }})
+      </button>
+      <button [class.active]="filtro() === 'pendiente'" (click)="filtro.set('pendiente')">
+        ⏳ Pendientes ({{ totalPendientes }})
+      </button>
+      <button [class.active]="filtro() === 'aprobado'" (click)="filtro.set('aprobado')">
+        ✅ Aprobados ({{ totalAprobados }})
+      </button>
+    </div>
+
+    <a [routerLink]="['/admin/torneos', torneoId, 'equipos', 'nuevo']" class="btn-nuevo">
+      + Agregar equipo
+    </a>
+  </div>
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <div class="loading" *ngIf="cargando()">Cargando equipos...</div>
+
+  <div class="equipos-grid" *ngIf="!cargando()">
+    <div class="equipo-card" *ngFor="let e of equiposFiltrados">
+      <div class="equipo-header">
+        <div class="equipo-logo">
+          <span>{{ e.nombre.charAt(0).toUpperCase() }}</span>
+        </div>
+        <div class="equipo-info">
+          <h3>{{ e.nombre }}</h3>
+          <p>{{ e.delegado }} · 📞 {{ e.telefono }}</p>
+        </div>
+        <span class="estado-tag" [class]="'estado-' + (e.estado_inscripcion || 'pendiente')">
+          {{ e.estado_inscripcion || 'pendiente' }}
+        </span>
+      </div>
+
+      <div class="equipo-stats">
+        <span>👥 {{ e.total_jugadores || 0 }} jugadores</span>
+        <span *ngIf="e.capitan">👑 {{ e.capitan }}</span>
+      </div>
+
+      <div class="equipo-acciones">
+        <ng-container *ngIf="e.estado_inscripcion === 'pendiente'">
+          <button class="btn-aprobar" (click)="aprobar(e)">✅ Aprobar</button>
+          <button class="btn-rechazar" (click)="rechazar(e)">❌ Rechazar</button>
+        </ng-container>
+        <button class="btn-eliminar" (click)="eliminar(e)">🗑️</button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="equiposFiltrados.length === 0">
+      <span class="empty-icono">👥</span>
+      <p>No hay equipos en este filtro</p>
+    </div>
+  </div>
+
+</div>

@@ -1,0 +1,92 @@
+<div class="calendario-container">
+
+  <!-- HEADER -->
+  <header class="calendario-header">
+    <div>
+      <h1>📅 Reservaciones</h1>
+      <p class="rango">{{ rangoSemana() }}</p>
+    </div>
+
+    <div class="acciones-header">
+      <button class="btn-nav" (click)="semanaAnterior()">◀</button>
+      <button class="btn-hoy" (click)="irHoy()">Hoy</button>
+      <button class="btn-nav" (click)="semanaSiguiente()">▶</button>
+      <a routerLink="/admin/reservaciones/nueva" class="btn-nueva">
+        + Nueva reservación
+      </a>
+    </div>
+  </header>
+
+  <!-- LOADING -->
+  <div class="loading" *ngIf="cargando()">Cargando reservas...</div>
+
+  <!-- ERROR -->
+  <div class="error-msg" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- TARJETAS DE LA SEMANA -->
+  <div class="dias-grid" *ngIf="!cargando() && !errorMsg()">
+
+    <a
+      *ngFor="let dia of diasSemana()"
+      [routerLink]="['/admin/reservaciones/dia', dia.fecha]"
+      class="dia-card"
+      [class.hoy]="esHoy(dia.fecha)"
+      [class.vacio]="dia.reservas === 0">
+
+      <div class="dia-header">
+        <span class="dia-nombre">{{ dia.dia }}</span>
+        <span class="dia-fecha">{{ dia.fecha | slice:8:10 }}/{{ dia.fecha | slice:5:7 }}</span>
+      </div>
+
+      <div class="dia-contenido" *ngIf="dia.reservas > 0; else vacio">
+        <div class="dia-stat">
+          <span class="stat-numero">{{ dia.reservas }}</span>
+          <span class="stat-label">{{ dia.reservas === 1 ? 'reserva' : 'reservas' }}</span>
+        </div>
+        <div class="dia-stat-secundario">
+          <span>🕐 {{ dia.horas }}h</span>
+          <span>💰 {{ formatearMoneda(dia.ingresos) }}</span>
+        </div>
+      </div>
+
+      <ng-template #vacio>
+        <div class="dia-vacio">
+          <span class="vacio-icono">📭</span>
+          <span>Sin reservas</span>
+        </div>
+      </ng-template>
+
+    </a>
+
+  </div>
+
+  <!-- TOTALES DE LA SEMANA -->
+  <div class="totales-semana" *ngIf="!cargando() && resumen()">
+
+    <div class="total-card">
+      <span class="total-icono">📋</span>
+      <div>
+        <span class="total-numero">{{ resumen()!.total_reservas }}</span>
+        <span class="total-label">Reservas</span>
+      </div>
+    </div>
+
+    <div class="total-card">
+      <span class="total-icono">🕐</span>
+      <div>
+        <span class="total-numero">{{ resumen()!.total_horas }}h</span>
+        <span class="total-label">Horas</span>
+      </div>
+    </div>
+
+    <div class="total-card destacado">
+      <span class="total-icono">💰</span>
+      <div>
+        <span class="total-numero">{{ formatearMoneda(resumen()!.ingresos_totales) }}</span>
+        <span class="total-label">Ingresos</span>
+      </div>
+    </div>
+
+  </div>
+
+</div>

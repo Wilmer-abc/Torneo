@@ -1,0 +1,196 @@
+.detalle-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.detalle-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.btn-volver {
+  color: #1976d2;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.titulo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.titulo-container h1 {
+  font-size: 1.4rem;
+  color: #0d47a1;
+  margin: 0;
+}
+
+.torneo-estado {
+  font-size: 0.75rem;
+  padding: 4px 12px;
+  border-radius: 12px;
+  background: #fff3e0;
+  color: #e65100;
+  font-weight: 700;
+}
+
+.btn-editar {
+  padding: 10px 16px;
+  background: #f0f4f8;
+  color: #0d47a1;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  align-self: flex-start;
+}
+
+/* Link de inscripción */
+.link-inscripcion {
+  background: linear-gradient(135deg, #f0f7ff, #e3f2fd);
+  border-left: 4px solid #1976d2;
+  padding: 16px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.link-header h3 {
+  margin: 0 0 4px;
+  color: #0d47a1;
+  font-size: 1rem;
+}
+
+.link-header p {
+  margin: 0 0 12px;
+  color: #666;
+  font-size: 0.85rem;
+}
+
+.btn-generar {
+  padding: 12px 20px;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.link-activo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.link-codigo {
+  background: #fff;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1.5px dashed #1976d2;
+  overflow-x: auto;
+}
+
+.link-codigo code {
+  font-size: 0.85rem;
+  color: #0d47a1;
+  word-break: break-all;
+}
+
+.link-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-copiar, .btn-whatsapp {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.btn-copiar {
+  background: #fff;
+  color: #1976d2;
+  border: 1.5px solid #1976d2;
+}
+
+.btn-whatsapp {
+  background: #25D366;
+  color: #fff;
+}
+
+/* Tabs */
+.tabs-nav {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.tab-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+  transition: all 0.2s;
+  margin-bottom: -2px;
+}
+
+.tab-btn:hover {
+  color: #1976d2;
+}
+
+.tab-btn.active {
+  color: #1976d2;
+  border-bottom-color: #1976d2;
+}
+
+.tab-content {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  min-height: 300px;
+}
+
+.tab-placeholder {
+  text-align: center;
+  padding: 60px 20px;
+  color: #999;
+  font-size: 1rem;
+}
+
+/* Desktop */
+@media (min-width: 640px) {
+  .detalle-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .titulo-container h1 {
+    font-size: 1.6rem;
+  }
+
+  .btn-editar {
+    margin-left: auto;
+  }
+}

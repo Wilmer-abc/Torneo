@@ -1,0 +1,243 @@
+.detalle-container {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.detalle-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.detalle-header h1 {
+  font-size: 1.3rem;
+  color: #0d47a1;
+  margin: 0;
+}
+
+.detalle-header p {
+  color: #666;
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+}
+
+.btn-volver {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: #1976d2;
+  font-size: 0.9rem;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.btn-nueva {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+/* ALERTAS */
+.alert-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border-left: 4px solid #2e7d32;
+}
+
+.alert-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  border-left: 4px solid #c62828;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+/* TOTALES */
+.totales-dia {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #0d47a1, #1976d2);
+  border-radius: 12px;
+  color: #fff;
+  margin-bottom: 20px;
+}
+
+.total-card {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.total-icono {
+  font-size: 1.5rem;
+}
+
+.total-numero {
+  display: block;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.total-label {
+  font-size: 0.7rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.total-card.destacado .total-numero {
+  color: #ffd54f;
+}
+
+/* LISTA DE RESERVAS */
+.reservas-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reserva-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 4px solid #2e7d32;
+}
+
+.reserva-hora {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  color: #0d47a1;
+  font-size: 1rem;
+}
+
+.hora-sep {
+  color: #999;
+}
+
+.reserva-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.reserva-info strong {
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.reserva-info small {
+  color: #666;
+  font-size: 0.8rem;
+}
+
+.reserva-costo {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #2e7d32;
+}
+
+.reserva-acciones {
+  display: flex;
+  gap: 8px;
+}
+
+.reserva-acciones button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: opacity 0.2s;
+}
+
+.btn-cancelar {
+  background: #fff3e0;
+  color: #e65100;
+}
+
+.btn-eliminar {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.reserva-acciones button:hover {
+  opacity: 0.75;
+}
+
+/* EMPTY */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  background: #fff;
+  border-radius: 12px;
+  color: #999;
+}
+
+.empty-icono {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.empty-state .btn-nueva {
+  display: inline-block;
+  margin-top: 16px;
+}
+
+/* DESKTOP */
+@media (min-width: 768px) {
+  .detalle-header {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .detalle-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .btn-nueva {
+    margin-left: auto;
+  }
+
+  .reserva-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .reserva-hora {
+    min-width: 140px;
+  }
+
+  .reserva-info {
+    flex: 1;
+  }
+
+  .reserva-acciones {
+    margin-left: auto;
+  }
+}

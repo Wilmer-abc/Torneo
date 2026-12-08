@@ -1,0 +1,98 @@
+<div class="mis-partidos">
+
+  <header class="header">
+    <h1>⚽ Mis Partidos</h1>
+    <p>Partidos asignados como árbitro</p>
+  </header>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-numero">{{ partidos().length }}</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-card warning">
+      <span class="stat-numero">{{ totalPendientes }}</span>
+      <span class="stat-label">Programados</span>
+    </div>
+    <div class="stat-card success">
+      <span class="stat-numero">{{ totalFinalizados }}</span>
+      <span class="stat-label">Finalizados</span>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="filtros">
+    <button [class.active]="filtro() === 'todos'" (click)="filtro.set('todos')">
+      Todos ({{ partidos().length }})
+    </button>
+    <button [class.active]="filtro() === 'pendiente'" (click)="filtro.set('pendiente')">
+      ⏳ Pendientes ({{ totalPendientes }})
+    </button>
+    <button [class.active]="filtro() === 'en_curso'" (click)="filtro.set('en_curso')">
+      🟢 En curso ({{ totalEnCurso }})
+    </button>
+    <button [class.active]="filtro() === 'finalizado'" (click)="filtro.set('finalizado')">
+      ✅ Finalizados ({{ totalFinalizados }})
+    </button>
+  </div>
+
+  <div class="loading" *ngIf="cargando()">Cargando partidos...</div>
+
+  <!-- Partidos -->
+  <div class="partidos-lista" *ngIf="!cargando()">
+    <div class="partido-card" *ngFor="let p of partidosFiltrados">
+
+      <div class="partido-header">
+        <div class="torneo-info">
+          <span class="torneo-nombre">🏆 {{ p.torneo?.nombre }} {{ p.torneo?.anio }}</span>
+          <span class="jornada">Jornada {{ p.jornada }}</span>
+        </div>
+        <span class="estado" [class]="'estado-' + p.estado">
+          {{ getEstadoLabel(p.estado) }}
+        </span>
+      </div>
+
+      <div class="fecha-info">
+        📅 {{ formatearFecha(p.fecha) }} · 🕐 {{ formatearHora(p.hora) }}
+        <span *ngIf="p.cancha"> · 🏟️ {{ p.cancha }}</span>
+      </div>
+
+      <div class="partido-equipos">
+        <div class="equipo local">
+          <span class="nombre">{{ p.local?.nombre }}</span>
+        </div>
+
+        <div class="marcador" *ngIf="p.acta_cerrada">
+          <span class="goles">{{ p.goles_local }}</span>
+          <span class="sep">-</span>
+          <span class="goles">{{ p.goles_visitante }}</span>
+        </div>
+
+        <div class="marcador-vs" *ngIf="!p.acta_cerrada">
+          <span>VS</span>
+        </div>
+
+        <div class="equipo visitante">
+          <span class="nombre">{{ p.visitante?.nombre }}</span>
+        </div>
+      </div>
+
+      <div class="partido-acciones">
+        <a
+          [routerLink]="['/arbitro/partido', p.id]"
+          class="btn-accion"
+          [class.primary]="p.estado === 'en_curso' || p.estado === 'programado'">
+          {{ p.acta_cerrada ? '📋 Ver acta' : (p.estado === 'en_curso' ? '⚽ Continuar' : '🎯 Iniciar') }}
+        </a>
+      </div>
+
+    </div>
+
+    <div class="empty-state" *ngIf="partidosFiltrados.length === 0">
+      <span class="empty-icono">⚽</span>
+      <p>No hay partidos en este filtro</p>
+    </div>
+  </div>
+
+</div>

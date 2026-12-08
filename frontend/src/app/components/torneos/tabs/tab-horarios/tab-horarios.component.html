@@ -1,0 +1,114 @@
+<div class="tab-horarios">
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- ============================================
+       GENERADOR RÁPIDO
+       ============================================ -->
+  <div class="seccion">
+    <header class="seccion-header">
+      <h2>⚡ Generador rápido de horarios</h2>
+      <p>Selecciona los días y horas disponibles para el torneo</p>
+    </header>
+
+    <div class="generador">
+      <!-- Días -->
+      <div class="grupo">
+        <label>📅 Días de juego</label>
+        <div class="chips">
+          <button
+            *ngFor="let dia of dias"
+            class="chip"
+            [class.active]="diasSeleccionados().includes(dia)"
+            (click)="toggleDia(dia)"
+            type="button">
+            {{ dia }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Horas -->
+      <div class="grupo">
+        <label>🕐 Horas disponibles</label>
+        <div class="chips">
+          <button
+            *ngFor="let hora of horasBase"
+            class="chip hora"
+            [class.active]="horasSeleccionadas().includes(hora)"
+            (click)="toggleHora(hora)"
+            type="button">
+            {{ hora }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Cancha -->
+      <div class="grupo">
+        <label>🏟️ Cancha</label>
+        <input type="text" class="input" [(ngModel)]="nuevaCancha" placeholder="Principal">
+      </div>
+
+      <!-- Botón -->
+      <button class="btn-primary" (click)="generarRapido()" [disabled]="cargando()">
+        ⚡ Generar horarios
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       AGREGAR INDIVIDUAL
+       ============================================ -->
+  <div class="seccion colapsable">
+    <header class="seccion-header toggle" (click)="modoRapido.set(!modoRapido())">
+      <h2>➕ Agregar horario individual</h2>
+      <span class="toggle-icon">{{ modoRapido() ? '▼' : '▶' }}</span>
+    </header>
+
+    <div class="agregar-individual" *ngIf="!modoRapido()">
+      <select class="input" [(ngModel)]="nuevoDia">
+        <option *ngFor="let d of dias" [value]="d">{{ d }}</option>
+      </select>
+
+      <input type="time" class="input" [(ngModel)]="nuevaHora">
+
+      <input type="text" class="input" [(ngModel)]="nuevaCancha" placeholder="Cancha">
+
+      <button class="btn-secondary" (click)="agregarIndividual()">
+        Agregar
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================
+       HORARIOS EXISTENTES
+       ============================================ -->
+  <div class="seccion">
+    <header class="seccion-header">
+      <h2>📋 Horarios definidos ({{ horarios().length }})</h2>
+    </header>
+
+    <div class="loading" *ngIf="cargando()">Cargando...</div>
+
+    <div class="horarios-grid" *ngIf="!cargando()">
+      <div class="dia-grupo" *ngFor="let dia of dias">
+        <div class="dia-card" *ngIf="agruparPorDia()[dia]">
+          <h3 class="dia-titulo">{{ dia }}</h3>
+          <div class="horas-lista">
+            <div class="hora-item" *ngFor="let h of agruparPorDia()[dia]">
+              <span class="hora">{{ formatearHora(h.hora) }}</span>
+              <span class="cancha">{{ h.cancha }}</span>
+              <button class="btn-x" (click)="eliminar(h.id!)" title="Eliminar">✕</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="empty-state" *ngIf="horarios().length === 0">
+        <span class="empty-icono">🕐</span>
+        <p>No hay horarios definidos todavía</p>
+      </div>
+    </div>
+  </div>
+
+</div>

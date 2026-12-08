@@ -1,0 +1,74 @@
+<div class="tab-arbitros">
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <span class="stat-icono">👨‍⚖️</span>
+      <div>
+        <span class="stat-numero">{{ arbitros().length }}</span>
+        <span class="stat-label">Árbitros disponibles</span>
+      </div>
+    </div>
+
+    <div class="stat-card warning" *ngIf="getPartidosSinArbitro() > 0">
+      <span class="stat-icono">⚠️</span>
+      <div>
+        <span class="stat-numero">{{ getPartidosSinArbitro() }}</span>
+        <span class="stat-label">Partidos sin árbitro</span>
+      </div>
+    </div>
+
+    <div class="stat-card success">
+      <span class="stat-icono">✅</span>
+      <div>
+        <span class="stat-numero">{{ getArbitrosAsignados() }}</span>
+        <span class="stat-label">Árbitros asignados</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="cargando()">Cargando...</div>
+
+  <!-- Lista de partidos -->
+  <div *ngIf="!cargando()">
+    <h2>⚽ Partidos y asignación de árbitros</h2>
+
+    <div class="partidos-lista">
+      <div class="partido-card" *ngFor="let p of partidos()">
+
+        <div class="partido-meta">
+          <span class="jornada">J{{ p.jornada }}</span>
+          <span class="fecha">{{ formatearFecha(p.fecha) }}</span>
+          <span class="hora">{{ formatearHora(p.hora) }}</span>
+        </div>
+
+        <div class="partido-equipos">
+          <span class="equipo">{{ p.local?.nombre }}</span>
+          <span class="vs">VS</span>
+          <span class="equipo">{{ p.visitante?.nombre }}</span>
+        </div>
+
+        <div class="asignacion">
+          <select
+            class="select-arbitro"
+            [value]="p.arbitro_id || ''"
+            (change)="asignarArbitro(p, +$any($event.target).value)">
+            <option value="">-- Sin asignar --</option>
+            <option *ngFor="let a of arbitros()" [value]="a.id">
+              {{ a.nombre }}
+            </option>
+          </select>
+
+          <span class="estado-arbitro" [class.asignado]="p.arbitro_id">
+            {{ p.arbitro_id ? '✅ Asignado' : '⏳ Pendiente' }}
+          </span>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div>

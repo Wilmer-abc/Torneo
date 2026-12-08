@@ -1,0 +1,253 @@
+.calendario-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* HEADER */
+.calendario-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.calendario-header h1 {
+  font-size: 1.4rem;
+  color: #0d47a1;
+  margin: 0;
+}
+
+.rango {
+  color: #666;
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+.acciones-header {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.btn-nav {
+  padding: 8px 14px;
+  background: #fff;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1rem;
+  transition: all 0.2s;
+}
+
+.btn-nav:hover {
+  border-color: #1976d2;
+  color: #1976d2;
+}
+
+.btn-hoy {
+  padding: 8px 14px;
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.btn-nueva {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-left: auto;
+}
+
+.btn-nueva:hover {
+  opacity: 0.9;
+}
+
+/* ESTADOS */
+.loading, .error-msg {
+  text-align: center;
+  padding: 20px;
+  border-radius: 8px;
+}
+
+.error-msg {
+  background: #ffebee;
+  color: #c62828;
+}
+
+/* GRID DE DÍAS */
+.dias-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.dia-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.2s;
+  border-left: 4px solid #1976d2;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dia-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.dia-card.hoy {
+  border-left-color: #f57c00;
+  background: linear-gradient(135deg, #fff 0%, #fff8e1 100%);
+}
+
+.dia-card.vacio {
+  border-left-color: #e0e0e0;
+  opacity: 0.75;
+}
+
+.dia-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.dia-nombre {
+  font-weight: 700;
+  color: #0d47a1;
+  font-size: 1rem;
+}
+
+.dia-fecha {
+  font-size: 0.85rem;
+  color: #666;
+  background: #f0f4f8;
+  padding: 3px 8px;
+  border-radius: 12px;
+}
+
+/* CONTENIDO DEL DÍA */
+.dia-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dia-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.stat-numero {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1976d2;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+.dia-stat-secundario {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.dia-vacio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #999;
+  font-size: 0.9rem;
+}
+
+.vacio-icono {
+  font-size: 1.4rem;
+}
+
+/* TOTALES */
+.totales-semana {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  padding: 20px;
+  background: linear-gradient(135deg, #0d47a1, #1976d2);
+  border-radius: 12px;
+  color: #fff;
+}
+
+.total-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.total-icono {
+  font-size: 1.8rem;
+}
+
+.total-numero {
+  display: block;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.total-label {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.total-card.destacado .total-numero {
+  color: #ffd54f;
+}
+
+/* DESKTOP */
+@media (min-width: 640px) {
+  .calendario-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .calendario-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .dias-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .dias-grid {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .dia-card {
+    padding: 14px 12px;
+  }
+
+  .stat-numero {
+    font-size: 1.5rem;
+  }
+}

@@ -1,0 +1,216 @@
+<div class="acta-container" *ngIf="!cargando() && data()">
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- HEADER -->
+  <header class="acta-header">
+    <a routerLink="/arbitro" class="btn-volver">← Volver</a>
+    <div class="info">
+      <h1>{{ data().partido.torneo?.nombre }} {{ data().partido.torneo?.anio }}</h1>
+      <p>Jornada {{ data().partido.jornada }} · {{ formatearFecha(data().partido.fecha) }} · {{ formatearHora(data().partido.hora) }}</p>
+    </div>
+    <span class="estado-badge" [class]="'estado-' + data().partido.estado">
+      {{ data().partido.estado }}
+    </span>
+  </header>
+
+  <!-- BOTÓN INICIAR -->
+  <div class="acciones-top" *ngIf="!data().partido.acta_cerrada">
+    <button
+      *ngIf="data().partido.estado === 'programado'"
+      class="btn-iniciar"
+      (click)="iniciarPartido()"
+      [disabled]="procesando()">
+      ⚽ Iniciar Partido
+    </button>
+
+    <button
+      *ngIf="data().partido.estado === 'en_curso'"
+      class="btn-cerrar"
+      (click)="abrirModalCerrar()"
+      [disabled]="procesando()">
+      ✅ Cerrar Acta
+    </button>
+  </div>
+
+  <div class="acta-cerrada-info" *ngIf="data().partido.acta_cerrada">
+    ✅ Acta cerrada el {{ formatearFecha(data().partido.fecha) }}
+  </div>
+
+  <!-- MARCADOR -->
+  <div class="marcador-principal">
+    <div class="equipo-info local">
+      <h2>{{ data().partido.local?.nombre }}</h2>
+      <span class="goles">{{ data().partido.goles_local }}</span>
+    </div>
+
+    <div class="separador">-</div>
+
+    <div class="equipo-info visitante">
+      <h2>{{ data().partido.visitante?.nombre }}</h2>
+      <span class="goles">{{ data().partido.goles_visitante }}</span>
+    </div>
+  </div>
+
+  <!-- ACCIONES RÁPIDAS (solo si está en curso) -->
+  <div class="acciones-rapidas" *ngIf="data().partido.estado === 'en_curso'">
+
+    <div class="acciones-equipo">
+      <h3>{{ data().partido.local?.nombre }}</h3>
+      <div class="botones">
+        <button class="btn-gol" (click)="abrirModalGol(data().partido.equipo_local)">⚽ Gol</button>
+        <button class="btn-amarilla" (click)="abrirModalTarjeta(data().partido.equipo_local, 'amarilla')">🟨</button>
+        <button class="btn-roja" (click)="abrirModalTarjeta(data().partido.equipo_local, 'roja')">🟥</button>
+      </div>
+    </div>
+
+    <div class="acciones-equipo">
+      <h3>{{ data().partido.visitante?.nombre }}</h3>
+      <div class="botones">
+        <button class="btn-gol" (click)="abrirModalGol(data().partido.equipo_visitante)">⚽ Gol</button>
+        <button class="btn-amarilla" (click)="abrirModalTarjeta(data().partido.equipo_visitante, 'amarilla')">🟨</button>
+        <button class="btn-roja" (click)="abrirModalTarjeta(data().partido.equipo_visitante, 'roja')">🟥</button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- GOLES -->
+  <div class="seccion">
+    <h3>⚽ Goles ({{ data().goles.length }})</h3>
+    <div class="lista-eventos" *ngIf="data().goles.length > 0; else noGoles">
+      <div class="evento gol" *ngFor="let g of data().goles">
+        <span class="minuto">{{ g.minuto }}'</span>
+        <span class="nombre">{{ g.jugador?.nombre }}</span>
+        <span class="equipo">{{ g.equipo_id === data().partido.equipo_local ? data().partido.local?.nombre : data().partido.visitante?.nombre }}</span>
+        <button class="btn-x" (click)="eliminarGol(g.id)" *ngIf="!data().partido.acta_cerrada">🗑️</button>
+      </div>
+    </div>
+    <ng-template #noGoles>
+      <p class="sin-eventos">Sin goles registrados</p>
+    </ng-template>
+  </div>
+
+  <!-- TARJETAS -->
+  <div class="seccion">
+    <h3>🟨🟥 Tarjetas ({{ data().tarjetas.length }})</h3>
+    <div class="lista-eventos" *ngIf="data().tarjetas.length > 0; else noTarjetas">
+      <div class="evento" [class.amarilla]="t.tipo === 'amarilla'" [class.roja]="t.tipo === 'roja'" *ngFor="let t of data().tarjetas">
+        <span class="minuto">{{ t.minuto }}'</span>
+        <span class="icono">{{ t.tipo === 'amarilla' ? '🟨' : '🟥' }}</span>
+        <span class="nombre">{{ t.jugador?.nombre }}</span>
+        <span class="equipo">{{ t.equipo_id === data().partido.equipo_local ? data().partido.local?.nombre : data().partido.visitante?.nombre }}</span>
+        <button class="btn-x" (click)="eliminarTarjeta(t.id)" *ngIf="!data().partido.acta_cerrada">🗑️</button>
+      </div>
+    </div>
+    <ng-template #noTarjetas>
+      <p class="sin-eventos">Sin tarjetas registradas</p>
+    </ng-template>
+  </div>
+
+</div>
+
+<div class="loading" *ngIf="cargando()">Cargando acta...</div>
+
+<!-- ============================================ -->
+<!-- MODAL: GOL -->
+<!-- ============================================ -->
+<div class="modal-overlay" *ngIf="mostrarModalGol()" (click)="mostrarModalGol.set(false)">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2>⚽ Registrar Gol</h2>
+    <p class="modal-sub">{{ golEquipo() === data()?.partido?.equipo_local ? data()?.partido?.local?.nombre : data()?.partido?.visitante?.nombre }}</p>
+
+    <div class="form-group">
+      <label>Jugador</label>
+      <select class="input" [(ngModel)]="golJugador">
+        <option [ngValue]="null">-- Selecciona --</option>
+        <option *ngFor="let j of getJugadores(golEquipo())" [ngValue]="j.id">
+          #{{ j.dorsal || '?' }} {{ j.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Minuto</label>
+      <input type="number" class="input" [(ngModel)]="golMinuto" min="1" max="120">
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn-cancelar" (click)="mostrarModalGol.set(false)">Cancelar</button>
+      <button class="btn-confirmar" (click)="confirmarGol()" [disabled]="procesando()">Registrar Gol</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: TARJETA -->
+<!-- ============================================ -->
+<div class="modal-overlay" *ngIf="mostrarModalTarjeta()" (click)="mostrarModalTarjeta.set(false)">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2 [class]="'titulo-' + tarjetaTipo()">
+      {{ tarjetaTipo() === 'amarilla' ? '🟨' : '🟥' }} Registrar Tarjeta {{ tarjetaTipo() === 'amarilla' ? 'Amarilla' : 'Roja' }}
+    </h2>
+    <p class="modal-sub">{{ tarjetaEquipo() === data()?.partido?.equipo_local ? data()?.partido?.local?.nombre : data()?.partido?.visitante?.nombre }}</p>
+
+    <div class="form-group">
+      <label>Jugador</label>
+      <select class="input" [(ngModel)]="tarjetaJugador">
+        <option [ngValue]="null">-- Selecciona --</option>
+        <option *ngFor="let j of getJugadores(tarjetaEquipo())" [ngValue]="j.id">
+          #{{ j.dorsal || '?' }} {{ j.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Tipo</label>
+      <div class="tipos">
+        <button
+          class="tipo-btn amarilla"
+          [class.active]="tarjetaTipo() === 'amarilla'"
+          (click)="tarjetaTipo.set('amarilla')">🟨 Amarilla</button>
+        <button
+          class="tipo-btn roja"
+          [class.active]="tarjetaTipo() === 'roja'"
+          (click)="tarjetaTipo.set('roja')">🟥 Roja</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Minuto</label>
+      <input type="number" class="input" [(ngModel)]="tarjetaMinuto" min="1" max="120">
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn-cancelar" (click)="mostrarModalTarjeta.set(false)">Cancelar</button>
+      <button class="btn-confirmar" (click)="confirmarTarjeta()" [disabled]="procesando()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================ -->
+<!-- MODAL: CERRAR ACTA -->
+<!-- ============================================ -->
+<div class="modal-overlay" *ngIf="mostrarModalCerrar()" (click)="mostrarModalCerrar.set(false)">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+    <h2>✅ Cerrar Acta</h2>
+    <p class="modal-sub">El marcador final es {{ data()?.partido?.goles_local }} - {{ data()?.partido?.goles_visitante }}</p>
+
+    <div class="form-group">
+      <label>Observaciones (opcional)</label>
+      <textarea class="input" rows="3" [(ngModel)]="observaciones" placeholder="Alguna nota del partido..."></textarea>
+    </div>
+
+    <div class="alerta-warning">
+      ⚠️ Al cerrar el acta, el partido se marca como finalizado y <strong>no se podrá modificar</strong>.
+    </div>
+
+    <div class="modal-acciones">
+      <button class="btn-cancelar" (click)="mostrarModalCerrar.set(false)">Cancelar</button>
+      <button class="btn-confirmar peligro" (click)="confirmarCerrar()" [disabled]="procesando()">
+        {{ procesando() ? 'Cerrando...' : '✅ Confirmar cierre' }}
+      </button>
+    </div>
+  </div>
+</div>

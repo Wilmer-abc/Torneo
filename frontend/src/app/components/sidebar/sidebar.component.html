@@ -1,0 +1,42 @@
+<!-- Botón hamburguesa (móvil) -->
+<button class="hamburger" (click)="toggleSidebar()" aria-label="Menú">
+  ☰
+</button>
+
+<!-- Overlay (móvil) -->
+<div class="overlay" [class.show]="sidebarOpen" (click)="toggleSidebar()"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar" [class.open]="sidebarOpen">
+
+  <div class="sidebar-header">
+    <span class="logo">⚽</span>
+    <div class="brand">
+      <h2>Sistema Torneo</h2>
+      <small>{{ userRole }}</small>
+    </div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <a
+      *ngFor="let item of menuItems"
+      [routerLink]="item.ruta"
+      routerLinkActive="active"
+      class="nav-item"
+      (click)="toggleSidebar()">
+      <span class="nav-icon">{{ item.icon }}</span>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <span class="user-avatar">👤</span>
+      <span class="user-name">{{ userName }}</span>
+    </div>
+    <button class="btn-logout" (click)="logout()">
+      🚪 Cerrar sesión
+    </button>
+  </div>
+
+</aside>

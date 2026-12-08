@@ -1,0 +1,166 @@
+.tab-header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filtros {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.filtros button {
+  padding: 8px 14px;
+  background: #f0f4f8;
+  border: 1.5px solid transparent;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #666;
+  white-space: nowrap;
+}
+
+.filtros button.active {
+  background: #1976d2;
+  color: #fff;
+}
+
+.btn-nuevo {
+  padding: 10px 16px;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.equipos-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.equipo-card {
+  background: #f9fafb;
+  border-radius: 10px;
+  padding: 14px;
+  border-left: 4px solid #1976d2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.equipo-card:has(.estado-pendiente) { border-left-color: #f57c00; }
+.equipo-card:has(.estado-aprobado) { border-left-color: #2e7d32; }
+.equipo-card:has(.estado-rechazado) { border-left-color: #c62828; }
+
+.equipo-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.equipo-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.equipo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.equipo-info h3 {
+  font-size: 1rem;
+  color: #0d47a1;
+  margin: 0 0 2px;
+}
+
+.equipo-info p {
+  font-size: 0.75rem;
+  color: #666;
+  margin: 0;
+}
+
+.estado-tag {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.estado-pendiente { background: #fff3e0; color: #e65100; }
+.estado-aprobado { background: #e8f5e9; color: #2e7d32; }
+.estado-rechazado { background: #ffebee; color: #c62828; }
+
+.equipo-stats {
+  display: flex;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.equipo-acciones {
+  display: flex;
+  gap: 6px;
+}
+
+.equipo-acciones button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-aprobar { background: #2e7d32; color: #fff; }
+.btn-rechazar { background: #fff; color: #c62828; border: 1.5px solid #c62828 !important; }
+.btn-eliminar { background: #ffebee; color: #c62828; }
+
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: #999;
+  grid-column: 1 / -1;
+}
+
+.empty-icono {
+  font-size: 3rem;
+  display: block;
+  margin-bottom: 12px;
+}
+
+@media (min-width: 640px) {
+  .tab-header {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .equipos-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .equipos-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

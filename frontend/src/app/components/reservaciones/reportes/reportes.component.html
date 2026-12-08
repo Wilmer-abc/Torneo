@@ -1,0 +1,188 @@
+<div class="reportes-container">
+
+  <header class="reportes-header">
+    <h1>📈 Reportes de Reservaciones</h1>
+    <p>Analiza el rendimiento de tus reservas</p>
+  </header>
+
+  <!-- FILTROS -->
+  <div class="filtros-card">
+    <div class="fechas">
+      <div class="form-group">
+        <label>Desde</label>
+        <input type="date" [(ngModel)]="desde" (change)="cargar()">
+      </div>
+      <div class="form-group">
+        <label>Hasta</label>
+        <input type="date" [(ngModel)]="hasta" (change)="cargar()">
+      </div>
+    </div>
+
+    <div class="presets">
+      <button (click)="esteMes()">Este mes</button>
+      <button (click)="mesPasado()">Mes pasado</button>
+      <button (click)="ultimos30()">Últimos 30 días</button>
+    </div>
+  </div>
+
+
+  <!-- DESCARGA DE REPORTES -->
+  <div class="descargas-card">
+    <div class="descargas-header">
+      <h2>📥 Descargar Reportes</h2>
+      <p>Exporta los reportes en formato PDF</p>
+    </div>
+
+    <div class="descargas-grid">
+
+      <!-- Reporte del período actual -->
+      <button
+        class="btn-descarga destacado"
+        (click)="descargarActual()"
+        [disabled]="descargando() || !reportes()">
+        <span class="descarga-icono">📄</span>
+        <div>
+          <span class="descarga-titulo">Reporte Actual</span>
+          <span class="descarga-detalle">
+            {{ desde() }} al {{ hasta() }}
+          </span>
+        </div>
+      </button>
+
+      <!-- Mes actual -->
+      <button
+        class="btn-descarga"
+        (click)="descargarMesActual()"
+        [disabled]="descargando()">
+        <span class="descarga-icono">📅</span>
+        <div>
+          <span class="descarga-titulo">Mes Actual</span>
+          <span class="descarga-detalle">Mes completo</span>
+        </div>
+      </button>
+
+      <!-- Semana actual -->
+      <button
+        class="btn-descarga"
+        (click)="descargarSemanaActual()"
+        [disabled]="descargando()">
+        <span class="descarga-icono">📆</span>
+        <div>
+          <span class="descarga-titulo">Semana Actual</span>
+          <span class="descarga-detalle">Lunes a domingo</span>
+        </div>
+      </button>
+
+      <!-- Mes pasado -->
+      <button
+        class="btn-descarga"
+        (click)="descargarMesPasado()"
+        [disabled]="descargando()">
+        <span class="descarga-icono">📊</span>
+        <div>
+          <span class="descarga-titulo">Mes Pasado</span>
+          <span class="descarga-detalle">Mes anterior</span>
+        </div>
+      </button>
+
+    </div>
+
+    <!-- Overlay de descarga -->
+    <div class="descargando-overlay" *ngIf="descargando()">
+      <div class="spinner"></div>
+      <span>Generando PDF...</span>
+    </div>
+  </div>
+
+  <div class="loading" *ngIf="cargando()">Cargando reportes...</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- REPORTES -->
+  <div *ngIf="!cargando() && reportes()">
+
+    <!-- TARJETAS DE TOTALES -->
+    <div class="totales-grid">
+      <div class="total-card">
+        <span class="icono">📋</span>
+        <div>
+          <span class="numero">{{ reportes()!.totales.reservas }}</span>
+          <span class="label">Reservas</span>
+        </div>
+      </div>
+
+      <div class="total-card">
+        <span class="icono">🕐</span>
+        <div>
+          <span class="numero">{{ reportes()!.totales.horas }}h</span>
+          <span class="label">Horas reservadas</span>
+        </div>
+      </div>
+
+      <div class="total-card destacado">
+        <span class="icono">💰</span>
+        <div>
+          <span class="numero">{{ formatearMoneda(reportes()!.totales.ingresos) }}</span>
+          <span class="label">Ingresos totales</span>
+        </div>
+      </div>
+
+      <div class="total-card">
+        <span class="icono">📊</span>
+        <div>
+          <span class="numero">{{ formatearMoneda(reportes()!.totales.promedio_por_reserva) }}</span>
+          <span class="label">Promedio por reserva</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- INSIGHTS -->
+    <div class="insights-grid" *ngIf="reportes()!.dia_mas_ocupado">
+      <div class="insight-card">
+        <span class="insight-icono">🏆</span>
+        <div>
+          <span class="insight-titulo">Día más ocupado</span>
+          <span class="insight-valor">{{ reportes()!.dia_mas_ocupado.dia }}</span>
+          <span class="insight-detalle">{{ reportes()!.dia_mas_ocupado.reservas }} reservas</span>
+        </div>
+      </div>
+
+      <div class="insight-card" *ngIf="reportes()!.hora_mas_popular">
+        <span class="insight-icono">🕐</span>
+        <div>
+          <span class="insight-titulo">Hora más popular</span>
+          <span class="insight-valor">{{ reportes()!.hora_mas_popular.hora }}</span>
+          <span class="insight-detalle">{{ reportes()!.hora_mas_popular.reservas }} reservas</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO: DÍAS DE LA SEMANA -->
+    <div class="grafico-card">
+      <h2>📅 Reservas por día de la semana</h2>
+      <div class="barras">
+        <div class="barra-item" *ngFor="let d of reportes()!.por_dia_semana">
+          <div class="barra-label">
+            <span>{{ d.dia }}</span>
+            <span class="barra-valor">{{ d.reservas }}</span>
+          </div>
+          <div class="barra-container">
+            <div class="barra" [style.width]="getAnchoBarra(d.reservas)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GRÁFICO: HORAS -->
+    <div class="grafico-card" *ngIf="reportes()!.por_hora.length > 0">
+      <h2>🕐 Reservas por hora del día</h2>
+      <div class="horas-grid">
+        <div class="hora-item" *ngFor="let h of reportes()!.por_hora">
+          <span class="hora-label">{{ h.hora }}</span>
+          <span class="hora-valor">{{ h.reservas }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>

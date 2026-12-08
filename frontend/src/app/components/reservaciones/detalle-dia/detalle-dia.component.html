@@ -1,0 +1,77 @@
+<div class="detalle-container">
+
+  <header class="detalle-header">
+    <button class="btn-volver" (click)="volver()">← Volver</button>
+    <div>
+      <h1>{{ diaSemana() }} {{ fecha() | slice:8:10 }}/{{ fecha() | slice:5:7 }}/{{ fecha() | slice:0:4 }}</h1>
+      <p>Reservas del día</p>
+    </div>
+    <a [routerLink]="['/admin/reservaciones/nueva']" class="btn-nueva">+ Nueva</a>
+  </header>
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <div class="loading" *ngIf="cargando()">Cargando...</div>
+
+  <!-- TOTALES DEL DÍA -->
+  <div class="totales-dia" *ngIf="!cargando()">
+    <div class="total-card">
+      <span class="total-icono">📋</span>
+      <div>
+        <span class="total-numero">{{ totales().reservas }}</span>
+        <span class="total-label">Reservas</span>
+      </div>
+    </div>
+    <div class="total-card">
+      <span class="total-icono">🕐</span>
+      <div>
+        <span class="total-numero">{{ totales().horas }}h</span>
+        <span class="total-label">Horas</span>
+      </div>
+    </div>
+    <div class="total-card destacado">
+      <span class="total-icono">💰</span>
+      <div>
+        <span class="total-numero">{{ formatearMoneda(totales().ingresos) }}</span>
+        <span class="total-label">Ingresos</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LISTA DE RESERVAS -->
+  <div class="reservas-lista" *ngIf="!cargando()">
+
+    <div class="reserva-card" *ngFor="let r of reservas()">
+      <div class="reserva-hora">
+        <span class="hora-inicio">{{ formatearHora(r.hora_inicio) }}</span>
+        <span class="hora-sep">→</span>
+        <span class="hora-fin">{{ formatearHora(r.hora_fin) }}</span>
+      </div>
+
+      <div class="reserva-info">
+        <strong>{{ r.nombre }}</strong>
+        <small>📞 {{ r.telefono }}</small>
+      </div>
+
+      <div class="reserva-costo">
+        {{ formatearMoneda(r.costo) }}
+      </div>
+
+      <div class="reserva-acciones">
+        <button class="btn-cancelar" (click)="cancelar(r)" title="Cancelar">❌</button>
+        <button class="btn-eliminar" (click)="eliminar(r)" title="Eliminar">🗑️</button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="reservas().length === 0">
+      <span class="empty-icono">📭</span>
+      <p>No hay reservas para este día</p>
+      <a [routerLink]="['/admin/reservaciones/nueva']" class="btn-nueva">
+        + Crear la primera
+      </a>
+    </div>
+
+  </div>
+
+</div>

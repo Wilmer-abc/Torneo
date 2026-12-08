@@ -1,0 +1,77 @@
+<div class="dashboard">
+  <header class="dashboard-header">
+    <h1>📊 Panel del Súper Administrador</h1>
+    <p>Bienvenido, {{ userName }}</p>
+  </header>
+
+  <!-- Loading -->
+  <div *ngIf="cargando()" class="loading">Cargando datos...</div>
+
+  <!-- Stats -->
+  <div class="stats-grid" *ngIf="!cargando()">
+    <div class="stat-card">
+      <span class="stat-icon">👥</span>
+      <div>
+        <h3>{{ totalAdmins() }}</h3>
+        <p>Administradores</p>
+      </div>
+    </div>
+
+    <div class="stat-card">
+      <span class="stat-icon">👨‍⚖️</span>
+      <div>
+        <h3>{{ totalArbitros() }}</h3>
+        <p>Árbitros</p>
+      </div>
+    </div>
+
+    <div class="stat-card warning">
+      <span class="stat-icon">⏳</span>
+      <div>
+        <h3>{{ totalPendientes() }}</h3>
+        <p>Pendientes</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Accesos rápidos -->
+  <div class="quick-actions">
+    <h2>Accesos rápidos</h2>
+    <div class="actions-grid">
+      <a routerLink="/super-admin/pendientes" class="action-card">
+        <span class="action-icon">⏳</span>
+        <span>Aprobar usuarios</span>
+        <span class="badge" *ngIf="totalPendientes() > 0">{{ totalPendientes() }}</span>
+      </a>
+
+      <a routerLink="/super-admin/usuarios" class="action-card">
+        <span class="action-icon">👥</span>
+        <span>Gestionar usuarios</span>
+      </a>
+
+      <a routerLink="/super-admin/torneos" class="action-card">
+        <span class="action-icon">🏆</span>
+        <span>Ver torneos</span>
+      </a>
+
+      <a routerLink="/super-admin/reportes" class="action-card">
+        <span class="action-icon">📈</span>
+        <span>Reportes</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Pendientes recientes -->
+  <div class="recent-section" *ngIf="pendientes().length > 0">
+    <h2>⏳ Solicitudes recientes</h2>
+    <div class="pending-list">
+      <div class="pending-item" *ngFor="let u of pendientes().slice(0, 5)">
+        <div class="pending-info">
+          <strong>{{ u.nombre }}</strong>
+          <small>{{ u.email }}</small>
+        </div>
+        <a routerLink="/super-admin/pendientes" class="btn-ver">Ver</a>
+      </div>
+    </div>
+  </div>
+</div>

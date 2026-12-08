@@ -1,0 +1,135 @@
+<div class="inscripcion-wrapper">
+
+  <div class="loading" *ngIf="cargando()">Cargando información del torneo...</div>
+
+  <div class="error-block" *ngIf="!cargando() && !inscripcion()">
+    <h1>❌ Código inválido</h1>
+    <p>{{ errorMsg() }}</p>
+  </div>
+
+  <div class="form-container" *ngIf="!cargando() && inscripcion()">
+
+    <!-- Header con info del torneo -->
+    <header class="inscripcion-header">
+      <span class="icono">⚽</span>
+      <h1>{{ inscripcion().torneo.nombre }} {{ inscripcion().torneo.anio }}</h1>
+      <p class="subtitulo">Formulario de inscripción de equipo</p>
+      <div class="torneo-info">
+        <span>📅 {{ inscripcion().torneo.fecha_inicio }} - {{ inscripcion().torneo.fecha_fin }}</span>
+        <h4>💰 Inscripción: {{ formatearMoneda(inscripcion().torneo.costo_inscripcion) }}</h4>
+      </div>
+    </header>
+
+    <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="guardar()" novalidate>
+
+      <!-- DATOS DEL EQUIPO -->
+      <fieldset>
+        <legend>👥 Datos del equipo</legend>
+
+        <div class="form-group">
+          <label>Nombre del equipo *</label>
+          <input type="text" class="form-control" formControlName="nombre"
+            placeholder="Ej: Los Tigres FC">
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Delegado (responsable) *</label>
+            <input type="text" class="form-control" formControlName="delegado"
+              placeholder="Nombre completo">
+          </div>
+          <div class="form-group">
+            <label>Teléfono *</label>
+            <input type="tel" class="form-control" formControlName="telefono"
+              placeholder="0000-0000">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- <div class="form-group">
+            <label>Email (opcional)</label>
+            <input type="email" class="form-control" formControlName="email"
+              placeholder="tucorreo@ejemplo.com">
+          </div> -->
+          <div class="form-group">
+            <label>Capitán del equipo</label>
+            <input type="text" class="form-control" formControlName="capitan"
+              placeholder="Nombre del capitán">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>Color principal</label>
+            <input type="text" class="form-control" formControlName="color_principal"
+              placeholder="Ej: Amarillo">
+          </div>
+          <div class="form-group">
+            <label>Color secundario</label>
+            <input type="text" class="form-control" formControlName="color_secundario"
+              placeholder="Ej: Negro">
+          </div>
+        </div>
+      </fieldset>
+
+      <!-- JUGADORES -->
+      <fieldset>
+        <legend>⚽ Lista de jugadores (mínimo 5)</legend>
+
+        <div class="jugadores-lista" formArrayName="jugadores">
+          <div
+            *ngFor="let jugador of jugadores.controls; let i = index"
+            [formGroupName]="i"
+            class="jugador-item">
+
+            <div class="jugador-header">
+              <span class="jugador-numero">{{ i + 1 }}</span>
+              <button
+                type="button"
+                class="btn-quitar"
+                (click)="eliminarJugador(i)"
+                *ngIf="jugadores.length > 5">
+                🗑️
+              </button>
+            </div>
+
+            <div class="grid-jugador">
+              <input type="text" class="form-control" formControlName="nombre"
+                placeholder="Nombre del jugador *">
+
+              <input type="number" class="form-control" formControlName="dorsal"
+                placeholder="Dorsal" min="1" max="99">
+
+              <select class="form-control" formControlName="posicion">
+                <option value="">Posición</option>
+                <option *ngFor="let p of posiciones" [value]="p">{{ p }}</option>
+              </select>
+
+              <label class="check-capitan">
+                <input type="checkbox" formControlName="es_capitan">
+                <span>👑 Capitán</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-agregar" (click)="agregarJugador()">
+          + Agregar otro jugador
+        </button>
+      </fieldset>
+
+      <button type="submit" class="btn-enviar" [disabled]="loading()">
+        {{ loading() ? 'Enviando...' : '📩 Enviar inscripción' }}
+      </button>
+
+      <p class="nota-final">
+        Al enviar, el coordinador revisará tu equipo. Te contactaremos por teléfono.
+      </p>
+
+    </form>
+
+  </div>
+
+</div>

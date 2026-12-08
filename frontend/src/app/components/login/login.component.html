@@ -1,0 +1,218 @@
+<div class="login-wrapper">
+  <div class="login-card">
+
+    <header class="login-header">
+      <!-- Reemplazo del emoji por el logo -->
+      <img src="FutContro.png" alt="Logo FutContro" class="login-logo-img">
+      <h1 class="login-title">FutControl</h1>
+      <p class="login-subtitle">Accede o crea tu cuenta para continuar</p>
+    </header>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button
+        type="button"
+        class="tab"
+        [class.active]="modo === 'login'"
+        (click)="cambiarModo('login')">
+        Iniciar sesión
+      </button>
+      <button
+        type="button"
+        class="tab"
+        [class.active]="modo === 'registro'"
+        (click)="cambiarModo('registro')">
+        Crear cuenta
+      </button>
+    </div>
+
+    <!-- ============================ -->
+    <!-- FORMULARIO DE LOGIN          -->
+    <!-- ============================ -->
+    <form
+      *ngIf="modo === 'login'"
+      [formGroup]="loginForm"
+      (ngSubmit)="login()"
+      class="login-form"
+      novalidate>
+
+      <div class="form-group">
+        <label for="usuario">Usuario</label>
+        <input
+          id="usuario"
+          type="text"
+          class="form-control"
+          formControlName="usuario"
+          placeholder="Ingresa tu usuario"
+          autocomplete="username"
+        >
+        <small class="error-msg" *ngIf="loginForm.get('usuario')?.invalid && loginForm.get('usuario')?.touched">
+          El usuario es obligatorio
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="input-password">
+          <input
+            id="password"
+            [type]="showPassword ? 'text' : 'password'"
+            class="form-control"
+            formControlName="password"
+            placeholder="Ingresa tu contraseña"
+            autocomplete="current-password"
+          >
+          <button type="button" class="toggle-password" (click)="togglePassword()">
+            {{ showPassword ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <small class="error-msg" *ngIf="loginForm.get('password')?.invalid && loginForm.get('password')?.touched">
+          La contraseña es obligatoria
+        </small>
+      </div>
+
+      <div class="form-actions">
+        <a routerLink="/forgot-password" class="link-forgot">
+          ¿Olvidaste tu contraseña?
+        </a>
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="loading || loginForm.invalid">
+        {{ loading ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+
+    <!-- ============================ -->
+    <!-- FORMULARIO DE REGISTRO       -->
+    <!-- ============================ -->
+    <form
+      *ngIf="modo === 'registro'"
+      [formGroup]="registroForm"
+      (ngSubmit)="registrar()"
+      class="login-form"
+      novalidate>
+
+      <div class="form-group">
+        <label for="nombre">Nombre completo</label>
+        <input
+          id="nombre"
+          type="text"
+          class="form-control"
+          formControlName="nombre"
+          placeholder="Ej: Juan Pérez"
+        >
+        <small class="error-msg" *ngIf="registroForm.get('nombre')?.invalid && registroForm.get('nombre')?.touched">
+          El nombre es obligatorio (mínimo 3 caracteres)
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="email">Correo electrónico</label>
+        <input
+          id="email"
+          type="email"
+          class="form-control"
+          formControlName="email"
+          placeholder="tucorreo@ejemplo.com"
+          autocomplete="email"
+        >
+        <small class="error-msg" *ngIf="registroForm.get('email')?.invalid && registroForm.get('email')?.touched">
+          Ingresa un correo válido
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="usuario-reg">Nombre de usuario</label>
+        <input
+          id="usuario-reg"
+          type="text"
+          class="form-control"
+          formControlName="usuario"
+          placeholder="Ej: juanperez"
+          autocomplete="username"
+        >
+        <small class="error-msg" *ngIf="registroForm.get('usuario')?.invalid && registroForm.get('usuario')?.touched">
+          El usuario es obligatorio (mínimo 3 caracteres)
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="password-reg">Contraseña</label>
+        <div class="input-password">
+          <input
+            id="password-reg"
+            [type]="showPasswordRegistro ? 'text' : 'password'"
+            class="form-control"
+            formControlName="password"
+            placeholder="Mínimo 6 caracteres"
+            autocomplete="new-password"
+          >
+          <button type="button" class="toggle-password" (click)="togglePasswordRegistro()">
+            {{ showPasswordRegistro ? '🙈' : '👁️' }}
+          </button>
+        </div>
+        <small class="error-msg" *ngIf="registroForm.get('password')?.invalid && registroForm.get('password')?.touched">
+          La contraseña es obligatoria (mínimo 6 caracteres)
+        </small>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword">Confirmar contraseña</label>
+        <input
+          id="confirmPassword"
+          [type]="showPasswordRegistro ? 'text' : 'password'"
+          class="form-control"
+          formControlName="confirmPassword"
+          placeholder="Repite tu contraseña"
+          autocomplete="new-password"
+        >
+        <small class="error-msg" *ngIf="registroForm.errors?.['notMatch'] && registroForm.get('confirmPassword')?.touched">
+          Las contraseñas no coinciden
+        </small>
+      </div>
+
+      <button type="submit" class="btn-submit" [disabled]="loading || registroForm.invalid">
+        {{ loading ? 'Creando cuenta...' : 'Crear cuenta' }}
+      </button>
+    </form>
+
+    <!-- MENSAJES -->
+    <div class="alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+    <div class="alert-error" *ngIf="errorMsg">{{ errorMsg }}</div>
+
+    <!-- DIVIDER -->
+    <div class="divider">
+      <span>o</span>
+    </div>
+
+    <!-- BOTÓN DE GOOGLE -->
+    <div class="google-section">
+      <asl-google-signin-button
+        type="standard"
+        size="large"
+        text="signin_with"
+        theme="outline">
+      </asl-google-signin-button>
+    </div>
+
+    <!-- INFO -->
+    <div class="login-info">
+      <h5>
+        <p>
+        <strong>Si eres dueño o coordinador de un torneo:</strong>
+        crea una cuenta o accede con Google.
+      </p>
+      </h5>
+      
+
+      <h5>
+        <p>
+        <strong>Si eres árbitro:</strong>
+        espera a que el coordinador te asigne un rol y un código de acceso.
+      </p>
+      </h5>
+      
+    </div>
+
+  </div>
+</div>

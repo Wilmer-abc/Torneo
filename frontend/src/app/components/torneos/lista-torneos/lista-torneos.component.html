@@ -1,0 +1,62 @@
+<div class="torneos-container">
+
+  <header class="torneos-header">
+    <div>
+      <h1>🏆 Mis Torneos</h1>
+      <p>Administra todos tus torneos</p>
+    </div>
+    <a routerLink="/admin/torneos/nuevo" class="btn-nuevo">
+      + Nuevo Torneo
+    </a>
+  </header>
+
+  <div class="loading" *ngIf="cargando()">Cargando torneos...</div>
+
+  <!-- Grid de torneos -->
+  <div class="torneos-grid" *ngIf="!cargando()">
+
+    <a
+      *ngFor="let t of torneos()"
+      [routerLink]="['/admin/torneos', t.id]"
+      class="torneo-card">
+
+      <div class="torneo-header">
+        <span class="torneo-icono">🏆</span>
+        <span class="torneo-estado" [class]="getEstadoClass(t.estado)">
+          {{ getEstadoLabel(t.estado) }}
+        </span>
+      </div>
+
+      <h2 class="torneo-nombre">{{ t.nombre }}</h2>
+      <p class="torneo-anio">{{ t.anio }}</p>
+
+      <div class="torneo-stats">
+        <div class="stat">
+          <span class="stat-valor">{{ t.total_equipos || 0 }}</span>
+          <span class="stat-label">Equipos</span>
+        </div>
+        <div class="stat">
+          <span class="stat-valor">{{ formatearFecha(t.fecha_inicio) }}</span>
+          <span class="stat-label">Inicio</span>
+        </div>
+      </div>
+
+      <div class="torneo-footer">
+        <span>Ver detalles →</span>
+      </div>
+
+    </a>
+
+    <!-- Empty state -->
+    <div class="empty-state" *ngIf="torneos().length === 0">
+      <span class="empty-icono">🏆</span>
+      <h3>No tienes torneos aún</h3>
+      <p>Crea tu primer torneo para empezar</p>
+      <a routerLink="/admin/torneos/nuevo" class="btn-nuevo">
+        + Crear Torneo
+      </a>
+    </div>
+
+  </div>
+
+</div>
