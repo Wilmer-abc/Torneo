@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
@@ -35,5 +35,15 @@ export class AuthService {
 
   loginWithGoogle(idToken: string): Observable<any> {
     return this.http.post(`${this.apiUrl}/google`, { idToken });
+  }
+
+  // services/auth.service.ts (agrega estos métodos)
+  canjearCodigo(payload: { email: string; codigo: string }) {
+    return this.http.post<any>(`${this.apiUrl}/canjear-codigo`, payload);
+  }
+
+  setPasswordInicial(token: string, password: string) {
+    const headers = new HttpHeaders({ Authorization: `Bearer ${token}` });
+    return this.http.post<any>(`${this.apiUrl}/usuarios/set-password`, { password }, { headers });
   }
 }

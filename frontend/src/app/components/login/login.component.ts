@@ -26,10 +26,12 @@ import { AuthService } from '../../services/auth.service';
 export class LoginComponent implements OnInit {
 
   // 🎯 Tabs: 'login' | 'registro'
-  modo: 'login' | 'registro' = 'login';
+modo: 'login' | 'registro' | 'codigo' = 'login';
 
   loginForm: FormGroup;
   registroForm: FormGroup;
+  codigoForm!: FormGroup;
+
 
   showPassword = false;
   showPasswordRegistro = false;
@@ -47,6 +49,12 @@ export class LoginComponent implements OnInit {
     this.loginForm = this.fb.group({
       usuario: ['', [Validators.required]],
       password: ['', [Validators.required, Validators.minLength(4)]]
+    });
+
+    // Formulario de código
+    this.codigoForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      codigo: ['', [Validators.required, Validators.minLength(8)]]
     });
 
     // Formulario de registro
@@ -69,12 +77,13 @@ export class LoginComponent implements OnInit {
   }
 
   // 👇 Cambiar entre tabs
-  cambiarModo(modo: 'login' | 'registro'): void {
+  cambiarModo(modo: 'login' | 'registro' | 'codigo'): void {
     this.modo = modo;
     this.errorMsg = '';
     this.successMsg = '';
     this.loginForm.reset();
     this.registroForm.reset();
+    this.codigoForm.reset();
   }
 
   // Validador: las contraseñas coinciden
@@ -148,84 +157,104 @@ export class LoginComponent implements OnInit {
     });
   }
 
+    canjearCodigo(): void {
+    if (this.codigoForm.invalid) { this.codigoForm.markAllAsTouched(); return; }
+    this.loading = true;
+    this.errorMsg = '';
+
+    this.authService.canjearCodigo(this.codigoForm.value).subscribe({
+      next: (resp) => {
+        this.loading = false;
+        sessionStorage.setItem('tokenSetPassword', resp.tokenSetPassword);
+        this.router.navigate(['/set-password']);
+      },
+      error: (err) => {
+        this.loading = false;
+        this.errorMsg = err?.error?.msg || 'Código inválido';
+      }
+    });
+  }
+
   // ================================
   // LOGIN CON GOOGLE
   // ================================
-// login.component.ts
+  // login.component.ts
 
-handleGoogleLogin(user: SocialUser): void {
-    this.loading = true;
-    this.errorMsg = '';
-    this.successMsg = '';
+  handleGoogleLogin(user: SocialUser): void {
+      this.loading = true;
+      this.errorMsg = '';
+      this.successMsg = '';
 
-    if (!user.idToken) {
+      if (!user.idToken) {
+          this.loading = false;
+          this.errorMsg = 'No se pudo obtener el token de Google';
+          return;
+      }
+
+      this.authService.loginWithGoogle(user.idToken).subscribe({
+          next: (resp: any) => {
+              // Si el backend pide código (usuario pre-creado por admin)
+              if (resp.requiereCodigo) {
+                  this.router.navigate(['/verificar-codigo'], {
+                      state: {
+                          idToken: user.idToken,
+                          email: resp.email,
+                          nombre: resp.nombre
+                      }
+                  });
+                  return;
+              }
+
+              // Si requiere aprobación
+              if (resp.requiereAprobacion) {
+                  this.loading = false;
+                  this.successMsg = resp.msg;
+                  return;
+              }
+
+              // Login normal
+              this.guardarSesion(resp);
+          },
+          error: (err) => {
+              this.loading = false;
+
+              // 🎯 MANEJAR EL 403 CORRECTAMENTE
+              if (err.status === 403) {
+                  // El backend dice que está pendiente
+                  this.successMsg = err?.error?.msg ||
+                      'Tu cuenta está pendiente de aprobación. Contacta al coordinador.';
+                  return;
+              }
+
+              this.errorMsg = err?.error?.msg || 'Error al iniciar sesión con Google';
+          }
+      });
+  }
+
+    // ================================
+    // GUARDAR SESIÓN
+    // ================================
+    private guardarSesion(resp: any): void {
+        sessionStorage.setItem('token', resp.token);
+        sessionStorage.setItem('rol', resp.usuario.rol);
+        sessionStorage.setItem('usuario', JSON.stringify(resp.usuario));
+
         this.loading = false;
-        this.errorMsg = 'No se pudo obtener el token de Google';
-        return;
+
+        switch (resp.usuario.rol) {
+            case 'SUPER_ADMIN':
+                this.router.navigate(['/super-admin']);
+                break;
+            case 'ADMIN':
+                this.router.navigate(['/admin']);
+                break;
+            case 'ARBITRO':
+                this.router.navigate(['/arbitro']);
+                break;
+            default:
+                this.router.navigate(['/login']);
+        }
     }
 
-    this.authService.loginWithGoogle(user.idToken).subscribe({
-        next: (resp: any) => {
-            // Si el backend pide código (usuario pre-creado por admin)
-            if (resp.requiereCodigo) {
-                this.router.navigate(['/verificar-codigo'], {
-                    state: {
-                        idToken: user.idToken,
-                        email: resp.email,
-                        nombre: resp.nombre
-                    }
-                });
-                return;
-            }
-
-            // Si requiere aprobación
-            if (resp.requiereAprobacion) {
-                this.loading = false;
-                this.successMsg = resp.msg;
-                return;
-            }
-
-            // Login normal
-            this.guardarSesion(resp);
-        },
-        error: (err) => {
-            this.loading = false;
-
-            // 🎯 MANEJAR EL 403 CORRECTAMENTE
-            if (err.status === 403) {
-                // El backend dice que está pendiente
-                this.successMsg = err?.error?.msg ||
-                    'Tu cuenta está pendiente de aprobación. Contacta al coordinador.';
-                return;
-            }
-
-            this.errorMsg = err?.error?.msg || 'Error al iniciar sesión con Google';
-        }
-    });
-}
-
-  // ================================
-  // GUARDAR SESIÓN
-  // ================================
-  private guardarSesion(resp: any): void {
-      sessionStorage.setItem('token', resp.token);
-      sessionStorage.setItem('rol', resp.usuario.rol);
-      sessionStorage.setItem('usuario', JSON.stringify(resp.usuario));
-
-      this.loading = false;
-
-      switch (resp.usuario.rol) {
-          case 'SUPER_ADMIN':
-              this.router.navigate(['/super-admin']);
-              break;
-          case 'ADMIN':
-              this.router.navigate(['/admin']);
-              break;
-          case 'ARBITRO':
-              this.router.navigate(['/arbitro']);
-              break;
-          default:
-              this.router.navigate(['/login']);
-      }
-  }
+  
 }

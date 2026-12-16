@@ -34,14 +34,7 @@ export class AdminLayoutComponent {
                 { label: 'Panel', icon: '📊', ruta: '/admin' },
                 { label: 'Reservaciones', icon: '🏆', ruta: '/admin/reservaciones' },
                 { label: 'Torneos', icon: '🏆', ruta: '/admin/torneos' },
-                // { label: 'Equipos', icon: '🏆', ruta: '/admin/equipos' },
-                // { label: 'Tabla-posiciones', icon: '🏆', ruta: '/admin/abla-posiciones' },
-                // { label: 'Goleadores', icon: '🏆', ruta: '/admin/goleadores' },
-                // { label: 'Eliminatorias', icon: '🏆', ruta: '/admin/eliminatorias' },
-                // { label: 'Pago-equipos', icon: '🏆', ruta: '/admin/pago-equipos' },
-                // { label: 'Multas', icon: '🏆', ruta: '/admin/multas' },
-                // { label: 'Árbitros', icon: '👨‍⚖️', ruta: '/admin/arbitros' },
-                // { label: 'Partidos', icon: '⚽', ruta: '/admin/partidos' },
+                { label: 'Mi equipo', icon: '👥', ruta: '/admin/equipo' },
                 { label: 'Reportes', icon: '📈', ruta: '/admin/reservaciones/reportes' }
             ];
         }

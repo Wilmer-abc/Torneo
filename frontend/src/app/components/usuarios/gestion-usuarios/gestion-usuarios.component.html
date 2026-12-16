@@ -2,6 +2,9 @@
   <header class="gestion-header">
     <h1>👥 Gestión de Usuarios</h1>
     <p>Administra roles y estados de los usuarios del sistema</p>
+    <button class="btn-approve" *ngIf="!esSuperAdmin" (click)="invitarArbitro()">
+      + Invitar árbitro
+    </button>
   </header>
 
   <!-- Filtros -->
@@ -56,16 +59,13 @@
         </ng-container>
 
         <!-- 🔹 USUARIOS ACTIVOS: Editar rol / Eliminar (solo SUPER_ADMIN) -->
-        <ng-container *ngIf="u.estado === 'activo' && esSuperAdmin">
-          <button class="btn-change" (click)="cambiarRol(u)">
-            🔄 Cambiar rol
-          </button>
-          <button class="btn-delete" (click)="eliminar(u)">
-            🗑️ Eliminar
-          </button>
-        </ng-container>
-
-        <!-- 🔹 USUARIOS RECHAZADOS: Reactivar / Eliminar -->
+          <ng-container *ngIf="u.estado === 'activo' && esSuperAdmin && u.rol === 'ADMIN'">
+            <button class="btn-ver" (click)="verEquipo(u)">👥 Ver equipo</button>
+            <button class="btn-change" (click)="cambiarRol(u)">🔄 Cambiar rol</button>
+            <button class="btn-delete" (click)="eliminar(u)">🗑️ Eliminar</button>
+          </ng-container>
+        <!-- 🔹 USUARIOS RECHAZAD
+         OS: Reactivar / Eliminar -->
         <ng-container *ngIf="u.estado === 'rechazado' && esSuperAdmin">
           <button class="btn-approve" (click)="aprobar(u, 'ARBITRO')">
             ✅ Reactivar

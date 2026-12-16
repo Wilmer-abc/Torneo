@@ -1,6 +1,8 @@
+// gestion-usuarios.component.ts
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { UsuariosService, Usuario } from '../../../services/usuarios.service';
 
 @Component({
@@ -46,7 +48,15 @@ export class GestionUsuariosComponent implements OnInit {
         return this.usuarios().filter(u => u.estado === f);
     });
 
-    constructor(private usuariosService: UsuariosService) {}
+    constructor(
+    private usuariosService: UsuariosService,
+    private router: Router
+    ) {}
+
+    verEquipo(u: Usuario): void {
+    if (u.rol !== 'ADMIN') return;
+    this.router.navigate(['/super-admin/usuarios', u.id, 'equipo']);
+    }
 
     ngOnInit(): void {
         this.cargar();
@@ -125,4 +135,20 @@ export class GestionUsuariosComponent implements OnInit {
         this.errorMsg.set(msg);
         setTimeout(() => this.errorMsg.set(''), 4000);
     }
+
+    // gestion-usuarios.component.ts (agrega método)
+        invitarArbitro(): void {
+        const email = prompt('Email del árbitro:');
+        if (!email) return;
+        const nombre = prompt('Nombre del árbitro:');
+        if (!nombre) return;
+
+        this.usuariosService.crearUsuarioTenant({ nombre, email, rol: 'ARBITRO' }).subscribe({
+            next: (resp: any) => {
+            alert(`Árbitro creado. Código de acceso: ${resp.usuario.codigoAcceso}\n\nCompártelo con ${resp.usuario.email}`);
+            this.cargar();
+            },
+            error: (err: any) => this.mostrarError(err?.error?.msg || 'Error creando árbitro')
+        });
+        }
 }

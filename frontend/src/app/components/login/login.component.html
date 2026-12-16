@@ -9,22 +9,11 @@
     </header>
 
     <!-- TABS -->
-    <div class="tabs">
-      <button
-        type="button"
-        class="tab"
-        [class.active]="modo === 'login'"
-        (click)="cambiarModo('login')">
-        Iniciar sesión
-      </button>
-      <button
-        type="button"
-        class="tab"
-        [class.active]="modo === 'registro'"
-        (click)="cambiarModo('registro')">
-        Crear cuenta
-      </button>
-    </div>
+  <div class="tabs">
+    <button type="button" class="tab" [class.active]="modo === 'login'" (click)="cambiarModo('login')">Iniciar sesión</button>
+    <button type="button" class="tab" [class.active]="modo === 'registro'" (click)="cambiarModo('registro')">Crear cuenta</button>
+    <button type="button" class="tab" [class.active]="modo === 'codigo'" (click)="cambiarModo('codigo')">Soy árbitro (código)</button>
+  </div>
 
     <!-- ============================ -->
     <!-- FORMULARIO DE LOGIN          -->
@@ -81,6 +70,29 @@
         {{ loading ? 'Ingresando...' : 'Ingresar' }}
       </button>
     </form>
+
+    <!-- ============================ -->
+    <!-- FORMULARIO DE CÓDIGO         -->
+    <!-- ============================ -->
+    <!-- FORMULARIO CÓDIGO ÁRBITRO -->
+  <form *ngIf="modo === 'codigo'" [formGroup]="codigoForm" (ngSubmit)="canjearCodigo()" class="login-form" novalidate>
+    <div class="form-group">
+      <label for="codigo-email">Correo electrónico</label>
+      <input id="codigo-email" type="email" class="form-control" formControlName="email" placeholder="tucorreo@ejemplo.com">
+      <small class="error-msg" *ngIf="codigoForm.get('email')?.invalid && codigoForm.get('email')?.touched">Ingresa un correo válido</small>
+    </div>
+
+    <div class="form-group">
+      <label for="codigo">Código de acceso</label>
+      <input id="codigo" type="text" class="form-control" formControlName="codigo" placeholder="XXXX-XXXX" maxlength="9">
+      <small class="error-msg" *ngIf="codigoForm.get('codigo')?.invalid && codigoForm.get('codigo')?.touched">Ingresa el código que te dio tu coordinador</small>
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="loading || codigoForm.invalid">
+      {{ loading ? 'Verificando...' : 'Acceder con código' }}
+    </button>
+  </form>
+
 
     <!-- ============================ -->
     <!-- FORMULARIO DE REGISTRO       -->
