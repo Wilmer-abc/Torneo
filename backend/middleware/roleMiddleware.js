@@ -1,34 +1,28 @@
 // middleware/roleMiddleware.js
 
-exports.esAdmin = (req, res, next) => {
-    const { rol } = req.usuario;
-    if (rol === 'ADMIN' || rol === 'SUPER_ADMIN') {
-        return next();
-    }
-    return res.status(403).json({ msg: 'Requiere rol de administrador' });
+exports.esSuperAdmin = (req, res, next) => {
+  if (req.usuario?.rol !== 'SUPER_ADMIN')
+    return res.status(403).json({ msg: 'Solo SUPER_ADMIN' });
+  next();
 };
 
-// 👇 NUEVO
-exports.esSuperAdmin = (req, res, next) => {
-    const { rol } = req.usuario;
-    if (rol === 'SUPER_ADMIN') {
-        return next();
-    }
-    return res.status(403).json({ msg: 'Requiere rol de SUPER_ADMIN' });
+exports.esAdmin = (req, res, next) => {
+  if (!['SUPER_ADMIN', 'ADMIN', 'ENCARGADO'].includes(req.usuario?.rol))
+    return res.status(403).json({ msg: 'No autorizado' });
+  next();
 };
 
 exports.esArbitro = (req, res, next) => {
-    const { rol } = req.usuario;
-    if (rol === 'ARBITRO' || rol === 'ADMIN' || rol === 'SUPER_ADMIN') {
-        return next();
-    }
-    return res.status(403).json({ msg: 'Requiere rol de árbitro' });
+  if (req.usuario?.rol !== 'ARBITRO')
+    return res.status(403).json({ msg: 'Solo ÁRBITRO' });
+  next();
 };
 
-
-module.exports = {
-    esadmin: exports.esAdmin,
-    esAdmin: exports.esAdmin,
-    esArbitro: exports.esArbitro,
-    esSuperAdmin: exports.esSuperAdmin
+// Helper para usar en controllers (no en middleware)
+exports.scopePorRol = (req) => {
+  const { rol, id, adminId } = req.usuario;
+  if (rol === 'ADMIN') return { adminId: id };
+  if (rol === 'ENCARGADO') return { adminId };
+  if (rol === 'SUPER_ADMIN') return {};
+  return null;
 };
