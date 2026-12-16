@@ -1,0 +1,73 @@
+<div class="gestion">
+  <header class="gestion-header">
+    <div>
+      <h1>👥 Mi equipo</h1>
+      <p>Árbitros y encargados de tu organización</p>
+    </div>
+    <button class="btn-primary" (click)="abrirForm()">+ Invitar</button>
+  </header>
+
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- Código recién generado -->
+  <div class="codigo-card" *ngIf="codigoGenerado() as c">
+    <h3>🔑 Código de acceso generado</h3>
+    <p><strong>{{ c.nombre }}</strong> ({{ c.rol }}) — {{ c.email }}</p>
+    <div class="codigo-box">{{ c.codigo }}</div>
+    <p class="hint">Compártelo con esta persona. Expira en 7 días.</p>
+    <button class="btn-secondary" (click)="codigoGenerado.set(null)">Cerrar</button>
+  </div>
+
+  <!-- Formulario de invitación -->
+  <div class="form-card" *ngIf="mostrarForm()">
+    <h3>Invitar nuevo miembro</h3>
+    <div class="form-group">
+      <label>Nombre</label>
+      <input type="text" [(ngModel)]="nuevoNombre" placeholder="Ej: Juan Pérez">
+    </div>
+    <div class="form-group">
+      <label>Correo</label>
+      <input type="email" [(ngModel)]="nuevoEmail" placeholder="correo@ejemplo.com">
+    </div>
+    <div class="form-group">
+      <label>Rol</label>
+      <select [(ngModel)]="nuevoRol">
+        <option value="ARBITRO">Árbitro</option>
+        <option value="ENCARGADO" *ngIf="esAdmin">Encargado (persona de confianza)</option>
+      </select>
+    </div>
+    <div class="form-actions">
+      <button class="btn-secondary" (click)="cerrarForm()">Cancelar</button>
+      <button class="btn-primary" (click)="crear()" [disabled]="creando()">
+        {{ creando() ? 'Creando...' : 'Crear y generar código' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div *ngIf="cargando()" class="loading">Cargando...</div>
+
+  <div class="equipo-grid" *ngIf="!cargando()">
+    <div class="miembro-card" *ngFor="let u of usuarios()">
+      <div class="miembro-info">
+        <div class="avatar">{{ u.nombre.charAt(0).toUpperCase() }}</div>
+        <div>
+          <strong>{{ u.nombre }}</strong>
+          <small>{{ u.email }}</small>
+          <div class="tags">
+            <span class="tag" [class]="'rol-' + u.rol.toLowerCase()">{{ u.rol }}</span>
+            <span class="tag" [class]="'estado-' + u.estado">{{ u.estado }}</span>
+          </div>
+        </div>
+      </div>
+      <div class="miembro-acciones">
+        <button class="btn-delete" (click)="desvincular(u)">Desvincular</button>
+      </div>
+    </div>
+
+    <div class="empty-state" *ngIf="usuarios().length === 0">
+      <p>Aún no has invitado a nadie. Crea tu primer árbitro o encargado.</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,42 @@
+<div class="detalle">
+  <a routerLink="/super-admin/usuarios" class="btn-volver">← Volver a usuarios</a>
+
+  <div *ngIf="cargando()" class="loading">Cargando equipo...</div>
+  <div *ngIf="errorMsg()" class="alert-error">{{ errorMsg() }}</div>
+
+  <ng-container *ngIf="!cargando() && admin() as a">
+    <header class="detalle-header">
+      <div class="avatar">{{ a.nombre.charAt(0).toUpperCase() }}</div>
+      <div>
+        <h1>{{ a.nombre }}</h1>
+        <p>{{ a.email }}</p>
+        <span class="tag" [class]="'rol-' + a.rol.toLowerCase()">{{ a.rol }}</span>
+        <span class="tag" [class]="'estado-' + a.estado">{{ a.estado }}</span>
+      </div>
+    </header>
+
+    <section class="equipo-section">
+      <h2>👥 Equipo asignado ({{ equipo().length }})</h2>
+
+      <div class="empty-state" *ngIf="equipo().length === 0">
+        <p>Este administrador aún no ha invitado árbitros ni encargados.</p>
+      </div>
+
+      <div class="equipo-grid" *ngIf="equipo().length > 0">
+        <div class="miembro-card" *ngFor="let u of equipo()">
+          <div class="miembro-info">
+            <div class="avatar">{{ u.nombre.charAt(0).toUpperCase() }}</div>
+            <div>
+              <strong>{{ u.nombre }}</strong>
+              <small>{{ u.email }}</small>
+              <div class="tags">
+                <span class="tag" [class]="'rol-' + u.rol.toLowerCase()">{{ u.rol }}</span>
+                <span class="tag" [class]="'estado-' + u.estado">{{ u.estado }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </ng-container>
+</div>
