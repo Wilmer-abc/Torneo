@@ -43,6 +43,6 @@ export class TorneosService {
     }
 
     eliminar(id: number): Observable<any> {
-        return this.http.delete(`${this.apiUrl}/${id}`);
+    return this.http.delete(`${this.apiUrl}/${id}`);
     }
 }

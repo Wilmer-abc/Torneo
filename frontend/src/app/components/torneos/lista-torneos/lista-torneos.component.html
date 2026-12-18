@@ -10,6 +10,9 @@
     </a>
   </header>
 
+  <!-- Mensaje de éxito -->
+  <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
+
   <div class="loading" *ngIf="cargando()">Cargando torneos...</div>
 
   <!-- Grid de torneos -->
@@ -19,6 +22,14 @@
       *ngFor="let t of torneos()"
       [routerLink]="['/admin/torneos', t.id]"
       class="torneo-card">
+
+      <!-- Botón eliminar en la esquina -->
+      <button
+        class="btn-eliminar-card"
+        title="Eliminar torneo"
+        (click)="pedirEliminar(t, $event)">
+        🗑️
+      </button>
 
       <div class="torneo-header">
         <span class="torneo-icono">🏆</span>
@@ -59,4 +70,31 @@
 
   </div>
 
+</div>
+
+<!-- ============================ -->
+<!-- MODAL DE CONFIRMACIÓN        -->
+<!-- ============================ -->
+<div class="modal-overlay" *ngIf="torneoAEliminar() as t" (click)="cancelarEliminar()">
+  <div class="modal-card" (click)="$event.stopPropagation()">
+
+    <div class="modal-icon">⚠️</div>
+    <h3>¿Eliminar este torneo?</h3>
+    <p>
+      Vas a eliminar <strong>{{ t.nombre }}</strong> ({{ t.anio }}).
+      Esta acción <strong>no se puede deshacer</strong> y se borrarán sus equipos, partidos y estadísticas.
+    </p>
+
+    <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+    <div class="modal-actions">
+      <button class="btn-cancelar" (click)="cancelarEliminar()" [disabled]="eliminando()">
+        Cancelar
+      </button>
+      <button class="btn-confirmar-eliminar" (click)="confirmarEliminar()" [disabled]="eliminando()">
+        {{ eliminando() ? 'Eliminando...' : 'Sí, eliminar' }}
+      </button>
+    </div>
+
+  </div>
 </div>

@@ -1,3 +1,175 @@
+/* ===== Botón eliminar en la card ===== */
+.torneo-card {
+  position: relative; /* 👈 necesario para posicionar el botón */
+}
+
+.btn-eliminar-card {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: #fff;
+  color: #c62828;
+  font-size: 0.95rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  opacity: 0;
+  transform: scale(0.85);
+  transition: opacity 0.2s, transform 0.2s, background 0.2s;
+  z-index: 2;
+}
+
+.torneo-card:hover .btn-eliminar-card,
+.btn-eliminar-card:focus {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.btn-eliminar-card:hover {
+  background: #ffebee;
+  color: #b71c1c;
+}
+
+/* En móvil (sin hover) que siempre se vea */
+@media (hover: none) {
+  .btn-eliminar-card {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Ajuste para que el estado no choque con el botón */
+.torneo-header {
+  padding-right: 40px;
+}
+
+/* ===== Alert de éxito ===== */
+.alert-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #2e7d32;
+}
+
+/* ===== Modal ===== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+  animation: fadeIn 0.15s ease;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px 24px 20px;
+  max-width: 420px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+  animation: popIn 0.2s ease;
+}
+
+.modal-icon {
+  font-size: 2.6rem;
+  margin-bottom: 8px;
+}
+
+.modal-card h3 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+  color: #0d47a1;
+}
+
+.modal-card p {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  color: #555;
+  line-height: 1.5;
+}
+
+.modal-card p strong {
+  color: #c62828;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 8px;
+}
+
+.btn-cancelar {
+  flex: 1;
+  padding: 10px 16px;
+  background: #fff;
+  color: #455a64;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-cancelar:hover:not(:disabled) {
+  background: #eceff1;
+}
+
+.btn-confirmar-eliminar {
+  flex: 1;
+  padding: 10px 16px;
+  background: #c62828;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-confirmar-eliminar:hover:not(:disabled) {
+  background: #b71c1c;
+}
+
+.btn-cancelar:disabled,
+.btn-confirmar-eliminar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Responsive del modal */
+@media (max-width: 480px) {
+  .modal-actions {
+    flex-direction: column-reverse;
+  }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { transform: scale(0.92); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
 .torneos-container {
   max-width: 1200px;
   margin: 0 auto;

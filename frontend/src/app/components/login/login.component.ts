@@ -1,3 +1,4 @@
+//login.component.ts
 import { Component, OnInit } from '@angular/core';
 import {
   FormBuilder,
@@ -113,13 +114,17 @@ modo: 'login' | 'registro' | 'codigo' = 'login';
     this.loading = true;
     this.errorMsg = '';
 
-    this.authService.login(this.loginForm.value).subscribe({
-      next: (resp: any) => {
-        this.guardarSesion(resp);
-      },
+    const { usuario, password } = this.loginForm.value;
+    // Si parece email, lo mandamos como email; si no, como usuario
+    const payload = usuario.includes('@')
+      ? { email: usuario, password }
+      : { usuario, password };
+
+    this.authService.login(payload as any).subscribe({
+      next: (resp: any) => this.guardarSesion(resp),
       error: (err) => {
         this.loading = false;
-        this.errorMsg = err?.error?.msg || 'Usuario o contraseña incorrectos';
+        this.errorMsg = err?.error?.msg || 'Credenciales incorrectas';
       }
     });
   }

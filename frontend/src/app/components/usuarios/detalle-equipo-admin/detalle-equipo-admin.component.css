@@ -1,0 +1,187 @@
+/* detalle-equipo-admin.component.css — alineado con gestion-usuarios */
+
+.detalle {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* Volver */
+.btn-volver {
+  display: inline-block;
+  margin-bottom: 16px;
+  padding: 8px 14px;
+  background: #fff;
+  color: #0d47a1;
+  border: 1.5px solid #e0e0e0;
+  border-radius: 20px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-volver:hover {
+  background: #1976d2;
+  color: #fff;
+  border-color: #1976d2;
+}
+
+/* Alertas / loading (mismos que gestion-usuarios) */
+.alert-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #c62828;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+/* Header del admin */
+.detalle-header {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.detalle-header .avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.detalle-header h1 {
+  font-size: 1.2rem;
+  color: #0d47a1;
+  margin: 0 0 4px;
+}
+
+.detalle-header p {
+  color: #666;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+}
+
+/* Tags (mismos colores que gestion-usuarios) */
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rol-super_admin { background: #f3e5f5; color: #6a1b9a; }
+.rol-admin       { background: #e3f2fd; color: #0d47a1; }
+.rol-encargado   { background: #ede7f6; color: #4527a0; }
+.rol-arbitro     { background: #e8f5e9; color: #2e7d32; }
+.rol-pendiente   { background: #fff3e0; color: #e65100; }
+
+.estado-activo    { background: #e8f5e9; color: #2e7d32; }
+.estado-pendiente { background: #fff3e0; color: #e65100; }
+.estado-rechazado { background: #ffebee; color: #c62828; }
+.estado-inactivo  { background: #eceff1; color: #455a64; }
+
+/* Sección equipo */
+.equipo-section h2 {
+  font-size: 1.1rem;
+  color: #0d47a1;
+  margin: 0 0 12px;
+}
+
+/* Grid de miembros */
+.equipo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.miembro-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: box-shadow 0.2s;
+}
+
+.miembro-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.miembro-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+}
+
+.miembro-info .avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.miembro-info strong {
+  display: block;
+  font-size: 1rem;
+  color: #333;
+}
+
+.miembro-info small {
+  display: block;
+  color: #666;
+  font-size: 0.8rem;
+  margin: 2px 0 6px;
+}
+
+/* Empty */
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
+/* Desktop */
+@media (min-width: 768px) {
+  .equipo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}

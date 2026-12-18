@@ -1,0 +1,349 @@
+/* gestion-equipo.component.css */
+
+.gestion {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+.gestion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.gestion-header h1 {
+  font-size: 1.4rem;
+  color: #0d47a1;
+  margin: 0 0 4px;
+}
+
+.gestion-header p {
+  color: #666;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+/* ---------- Botones ---------- */
+.btn-primary {
+  padding: 10px 18px;
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.25);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #1565c0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(25, 118, 210, 0.35);
+}
+
+.btn-primary:disabled {
+  background: #b0bec5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.btn-secondary {
+  padding: 10px 18px;
+  background: #fff;
+  color: #455a64;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  background: #eceff1;
+  border-color: #b0bec5;
+}
+
+.btn-delete {
+  padding: 8px 14px;
+  background: #fff;
+  color: #c62828;
+  border: 1.5px solid #ef9a9a;
+  border-radius: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-delete:hover {
+  background: #ffebee;
+  border-color: #c62828;
+}
+
+/* ---------- Alertas ---------- */
+.alert-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #2e7d32;
+}
+
+.alert-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #c62828;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+/* ---------- Card de código generado ---------- */
+.codigo-card {
+  background: #fff8e1;
+  border: 1.5px dashed #ffb300;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.codigo-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+  color: #e65100;
+}
+
+.codigo-card p {
+  margin: 0 0 8px;
+  font-size: 0.9rem;
+  color: #444;
+}
+
+.codigo-box {
+  display: inline-block;
+  padding: 12px 24px;
+  background: #fff;
+  border: 2px solid #ffb300;
+  border-radius: 10px;
+  font-family: 'Courier New', monospace;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #e65100;
+  margin: 8px 0 12px;
+  user-select: all;
+}
+
+.codigo-card .hint {
+  font-size: 0.8rem;
+  color: #8d6e63;
+  margin-bottom: 12px;
+}
+
+/* ---------- Formulario de invitación ---------- */
+.form-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #1976d2;
+}
+
+.form-card h3 {
+  margin: 0 0 16px;
+  font-size: 1.05rem;
+  color: #0d47a1;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #455a64;
+  margin-bottom: 6px;
+}
+
+.form-group input,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  color: #333;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+/* ---------- Grid de miembros ---------- */
+.equipo-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.miembro-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  transition: box-shadow 0.2s;
+}
+
+.miembro-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.miembro-info {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-width: 0;
+  flex: 1;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1976d2, #0d47a1);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.miembro-info strong {
+  display: block;
+  font-size: 1rem;
+  color: #333;
+}
+
+.miembro-info small {
+  display: block;
+  color: #666;
+  font-size: 0.8rem;
+  margin: 2px 0 6px;
+}
+
+.miembro-acciones {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* ---------- Tags ---------- */
+.tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tag {
+  font-size: 0.7rem;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.rol-super_admin { background: #f3e5f5; color: #6a1b9a; }
+.rol-admin       { background: #e3f2fd; color: #0d47a1; }
+.rol-encargado   { background: #ede7f6; color: #4527a0; }
+.rol-arbitro     { background: #e8f5e9; color: #2e7d32; }
+.rol-pendiente   { background: #fff3e0; color: #e65100; }
+
+.estado-activo    { background: #e8f5e9; color: #2e7d32; }
+.estado-pendiente { background: #fff3e0; color: #e65100; }
+.estado-rechazado { background: #ffebee; color: #c62828; }
+.estado-inactivo  { background: #eceff1; color: #455a64; }
+
+/* ---------- Empty ---------- */
+.empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #999;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 600px) {
+  .gestion-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .gestion-header .btn-primary {
+    width: 100%;
+  }
+
+  .miembro-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .miembro-acciones {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .equipo-grid {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}

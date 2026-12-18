@@ -134,17 +134,17 @@
       </div>
 
       <div class="form-group">
-        <label for="usuario-reg">Nombre de usuario</label>
+        <label for="usuario">Usuario o correo</label>
         <input
-          id="usuario-reg"
+          id="usuario"
           type="text"
           class="form-control"
           formControlName="usuario"
-          placeholder="Ej: juanperez"
+          placeholder="Tu usuario o correo electrónico"
           autocomplete="username"
         >
-        <small class="error-msg" *ngIf="registroForm.get('usuario')?.invalid && registroForm.get('usuario')?.touched">
-          El usuario es obligatorio (mínimo 3 caracteres)
+        <small class="error-msg" *ngIf="loginForm.get('usuario')?.invalid && loginForm.get('usuario')?.touched">
+          El usuario o correo es obligatorio
         </small>
       </div>
 
