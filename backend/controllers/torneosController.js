@@ -121,6 +121,27 @@ exports.crear = async (req, res) => {
 };
 
 // ============================================
+// ELIMINAR TORNEO
+// ============================================
+exports.eliminarTorneo = async (req, res) => {
+  try {
+    const { rol, id: userId } = req.usuario;
+    const torneo = await Torneo.findByPk(req.params.id);
+    if (!torneo) return res.status(404).json({ msg: 'Torneo no existe' });
+
+    if (rol === 'ADMIN' && torneo.adminId !== userId)
+      return res.status(403).json({ msg: 'No autorizado' });
+
+    await torneo.destroy();
+    res.json({ msg: 'Torneo eliminado' });
+  } catch (error) {
+    console.error('❌ Error eliminando torneo:', error);
+    res.status(500).json({ msg: 'Error eliminando torneo' });
+  }
+};
+
+
+// ============================================
 // ACTUALIZAR TORNEO
 // ============================================
 exports.actualizar = async (req, res) => {

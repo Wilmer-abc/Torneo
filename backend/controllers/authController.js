@@ -10,47 +10,56 @@ const { canjearCodigo } = require('./usuariosController');
 const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 // ============================================================================
-// 1. LOGIN TRADICIONAL
+// 1. LOGIN TRADICIONAL (acepta email O usuario)
 // ============================================================================
 exports.login = async (req, res) => {
-    try {
-        const { usuario, password } = req.body;
+  try {
+    const { usuario, email, password } = req.body;
+    const identificador = usuario || email;
 
-        if (!usuario || !password) {
-            return res.status(400).json({ msg: 'Usuario y contraseña son obligatorios' });
-        }
-
-        const user = await Usuario.findOne({ where: { usuario } });
-
-        if (!user || !user.password) {
-            return res.status(400).json({ msg: 'Usuario o contraseña incorrectos' });
-        }
-
-        const validPassword = await bcrypt.compare(password, user.password);
-        if (!validPassword) {
-            return res.status(400).json({ msg: 'Usuario o contraseña incorrectos' });
-        }
-
-        if (user.estado !== 'activo') {
-            return res.status(403).json({ msg: 'Tu cuenta está pendiente de aprobación o inactiva.' });
-        }
-
-        const token = generarJWT(user);
-
-        res.json({
-            token,
-            usuario: {
-                id: user.id,
-                nombre: user.nombre,
-                usuario: user.usuario,
-                email: user.email,
-                rol: user.rol
-            }
-        });
-    } catch (error) {
-        console.error('❌ Error en login:', error);
-        res.status(500).json({ msg: 'Error en el servidor' });
+    if (!identificador || !password) {
+      return res.status(400).json({ msg: 'Usuario/email y contraseña son obligatorios' });
     }
+
+    // Busca por email o por usuario
+    const user = await Usuario.findOne({
+      where: {
+        [Op.or]: [
+          { email: identificador },
+          { usuario: identificador }
+        ]
+      }
+    });
+
+    if (!user || !user.password) {
+      return res.status(400).json({ msg: 'Credenciales incorrectas' });
+    }
+
+    const validPassword = await bcrypt.compare(password, user.password);
+    if (!validPassword) {
+      return res.status(400).json({ msg: 'Credenciales incorrectas' });
+    }
+
+    if (user.estado !== 'activo') {
+      return res.status(403).json({ msg: 'Tu cuenta está pendiente de aprobación o inactiva.' });
+    }
+
+    const token = generarJWT(user);
+
+    res.json({
+      token,
+      usuario: {
+        id: user.id,
+        nombre: user.nombre,
+        usuario: user.usuario,
+        email: user.email,
+        rol: user.rol
+      }
+    });
+  } catch (error) {
+    console.error('❌ Error en login:', error);
+    res.status(500).json({ msg: 'Error en el servidor' });
+  }
 };
 
 // ============================================================================
