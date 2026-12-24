@@ -20,12 +20,19 @@ export class GestionEquipoComponent implements OnInit {
   // Formulario de invitación
   mostrarForm = signal(false);
   nuevoNombre = '';
+  nuevoUsuario = '';
   nuevoEmail = '';
   nuevoRol: 'ARBITRO' | 'ENCARGADO' = 'ARBITRO';
   creando = signal(false);
 
   // Código recién generado (para mostrar al ADMIN)
-  codigoGenerado = signal<{ nombre: string; email: string; rol: string; codigo: string } | null>(null);
+  codigoGenerado = signal<{ 
+    nombre: string; 
+    email: string; 
+    rol: string; 
+    codigo: string; 
+    usuario: string 
+  } | null>(null);
 
   miRol = sessionStorage.getItem('rol') || '';
 
@@ -61,41 +68,49 @@ export class GestionEquipoComponent implements OnInit {
     this.mostrarForm.set(false);
     this.nuevoNombre = '';
     this.nuevoEmail = '';
+    this.nuevoUsuario = '';
     this.nuevoRol = 'ARBITRO';
   }
 
-  crear(): void {
-    if (!this.nuevoNombre.trim() || !this.nuevoEmail.trim()) {
-      this.errorMsg.set('Nombre y email son obligatorios');
-      return;
-    }
-
-    this.creando.set(true);
-    this.errorMsg.set('');
-
-    this.usuariosService.crearUsuarioTenant({
-      nombre: this.nuevoNombre.trim(),
-      email: this.nuevoEmail.trim(),
-      rol: this.nuevoRol
-    }).subscribe({
-      next: (resp) => {
-        this.creando.set(false);
-        this.cerrarForm();
-        this.codigoGenerado.set({
-          nombre: resp.usuario.nombre,
-          email: resp.usuario.email,
-          rol: resp.usuario.rol,
-          codigo: resp.usuario.codigoAcceso
-        });
-        this.mostrarMensaje(`✅ ${resp.usuario.rol} creado`);
-        this.cargar();
-      },
-      error: (err) => {
-        this.creando.set(false);
-        this.errorMsg.set(err?.error?.msg || 'Error creando usuario');
-      }
-    });
+crear(): void {
+  if (!this.nuevoNombre.trim() || !this.nuevoEmail.trim()) {
+    this.errorMsg.set('Nombre y email son obligatorios');
+    return;
   }
+
+  this.creando.set(true);
+  this.errorMsg.set('');
+
+  const payload: any = {
+    nombre: this.nuevoNombre.trim(),
+    email: this.nuevoEmail.trim(),
+    rol: this.nuevoRol
+  };
+
+  if (this.nuevoUsuario.trim()) {
+    payload.usuario = this.nuevoUsuario.trim();
+  }
+
+  this.usuariosService.crearUsuarioTenant(payload).subscribe({
+    next: (resp) => {
+      this.creando.set(false);
+      this.cerrarForm();
+      this.codigoGenerado.set({
+        nombre: resp.usuario.nombre,
+        email: resp.usuario.email,
+        usuario: resp.usuario.usuario,   // 👈 ahora sí lo mostramos
+        rol: resp.usuario.rol,
+        codigo: resp.usuario.codigoAcceso
+      });
+      this.mostrarMensaje(`✅ ${resp.usuario.rol} creado`);
+      this.cargar();
+    },
+    error: (err) => {
+      this.creando.set(false);
+      this.errorMsg.set(err?.error?.msg || 'Error creando usuario');
+    }
+  });
+}
 
   desvincular(u: Usuario): void {
     if (!confirm(`¿Desvincular a ${u.nombre}?`)) return;
