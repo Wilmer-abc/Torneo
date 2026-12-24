@@ -1,4 +1,4 @@
-//gestion-equipo.component.html
+
 <div class="gestion">
   <header class="gestion-header">
     <div>
@@ -12,13 +12,28 @@
   <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
 
   <!-- Código recién generado -->
-  <div class="codigo-card" *ngIf="codigoGenerado() as c">
-    <h3>🔑 Código de acceso generado</h3>
-    <p><strong>{{ c.nombre }}</strong> ({{ c.rol }}) — {{ c.email }}</p>
-    <div class="codigo-box">{{ c.codigo }}</div>
-    <p class="hint">Compártelo con esta persona. Expira en 7 días.</p>
-    <button class="btn-secondary" (click)="codigoGenerado.set(null)">Cerrar</button>
+<div class="codigo-card" *ngIf="codigoGenerado() as c">
+  <h3>🔑 Credenciales generadas</h3>
+  <p><strong>{{ c.nombre }}</strong> ({{ c.rol }}) — {{ c.email }}</p>
+
+  <div class="credenciales-grid">
+    <div class="credencial">
+      <span class="credencial-label">Usuario</span>
+      <code class="credencial-valor">{{ c.usuario }}</code>
+    </div>
+    <div class="credencial">
+      <span class="credencial-label">Código de acceso</span>
+      <code class="credencial-valor codigo">{{ c.codigo }}</code>
+    </div>
   </div>
+
+  <p class="hint">
+    Comparte ambos con la persona. El código expira en 7 días.
+    Al canjearlo, podrá establecer su contraseña y entrar con su
+    <strong>usuario</strong> o su <strong>email</strong>.
+  </p>
+  <button class="btn-secondary" (click)="codigoGenerado.set(null)">Cerrar</button>
+</div>
 
   <!-- Formulario de invitación -->
   <div class="form-card" *ngIf="mostrarForm()">
@@ -26,6 +41,16 @@
     <div class="form-group">
       <label>Nombre</label>
       <input type="text" [(ngModel)]="nuevoNombre" placeholder="Ej: Juan Pérez">
+    </div>
+    <div class="form-group">
+      <label>Nombre de usuario <small>(opcional)</small></label>
+      <input
+        type="text"
+        [(ngModel)]="nuevoUsuario"
+        placeholder="Ej: juanperez (si lo dejas vacío, se genera automático)">
+      <small class="hint-input">
+        Solo letras minúsculas, números, ".", "_" o "-". Mínimo 3 caracteres.
+      </small>
     </div>
     <div class="form-group">
       <label>Correo</label>
