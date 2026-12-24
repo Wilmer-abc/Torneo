@@ -351,20 +351,36 @@ exports.crearUsuarioTenant = async (req, res) => {
       return res.status(403).json({ msg: 'No autorizado' });
 
     const { nombre, email, rol } = req.body;
+    let { usuario } = req.body;
+
     if (!nombre || !email || !rol)
       return res.status(400).json({ msg: 'Nombre, email y rol son obligatorios' });
 
     if (!['ARBITRO', 'ENCARGADO'].includes(rol))
       return res.status(400).json({ msg: 'Rol inválido. Solo ARBITRO o ENCARGADO' });
 
-    // Un ENCARGADO no puede crear otro ENCARGADO
     if (rol === 'ENCARGADO' && rolSolicitante !== 'ADMIN')
       return res.status(403).json({ msg: 'Solo el ADMIN puede crear encargados' });
 
-    const existe = await Usuario.findOne({ where: { email } });
-    if (existe) return res.status(400).json({ msg: 'Ese email ya está registrado' });
+    const existeEmail = await Usuario.findOne({ where: { email } });
+    if (existeEmail) return res.status(400).json({ msg: 'Ese email ya está registrado' });
 
-    // El tenant dueño es el ADMIN; si crea un ENCARGADO, su adminId es el del ADMIN
+    // Si el ADMIN no mandó usuario, lo generamos automático
+    if (!usuario || !usuario.trim()) {
+      usuario = email.split('@')[0] + '_' + Date.now().toString().slice(-4);
+    } else {
+      usuario = usuario.trim().toLowerCase();
+
+      // Validación básica: sin espacios, mínimo 3, solo letras/números/._-
+      if (!/^[a-z0-9._-]{3,}$/.test(usuario))
+        return res.status(400).json({
+          msg: 'El usuario solo puede tener letras minúsculas, números, ".", "_" o "-" (mínimo 3)'
+        });
+
+      const existeUsuario = await Usuario.findOne({ where: { usuario } });
+      if (existeUsuario) return res.status(400).json({ msg: 'Ese nombre de usuario ya está en uso' });
+    }
+
     const adminId = rolSolicitante === 'ADMIN' ? solicitanteId : solicitanteAdminId;
 
     const raw = crypto.randomBytes(4).toString('hex').toUpperCase();
@@ -373,7 +389,7 @@ exports.crearUsuarioTenant = async (req, res) => {
     const nuevo = await Usuario.create({
       nombre,
       email,
-      usuario: null,
+      usuario,                 // 👈 ahora puede venir del ADMIN o generarse
       rol,
       estado: 'pendiente',
       adminId,
@@ -384,13 +400,13 @@ exports.crearUsuarioTenant = async (req, res) => {
       password: null
     });
 
-    // TODO: enviar email con el código
     res.status(201).json({
-      msg: `${rol} creado. Comparte el código de acceso.`,
+      msg: `${rol} creado. Comparte el usuario y el código de acceso.`,
       usuario: {
         id: nuevo.id,
         nombre: nuevo.nombre,
         email: nuevo.email,
+        usuario: nuevo.usuario,
         rol: nuevo.rol,
         codigoAcceso: codigo,
         expira: nuevo.codigoExpira
