@@ -13,13 +13,39 @@
       </button>
     </div>
 
-    <a [routerLink]="['/admin/torneos', torneoId, 'equipos', 'nuevo']" class="btn-nuevo">
-      + Agregar equipo
-    </a>
+    <!-- 🔍 Buscador + botón nuevo -->
+    <div class="acciones-header">
+      <div class="buscador">
+        <span class="buscador-icono">🔍</span>
+        <input
+          type="text"
+          class="buscador-input"
+          placeholder="Buscar equipo, delegado o capitán..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="setBusqueda($event)">
+        <button
+          type="button"
+          class="buscador-limpiar"
+          *ngIf="busqueda()"
+          (click)="limpiarBusqueda()"
+          title="Limpiar búsqueda">
+          ✕
+        </button>
+      </div>
+
+      <a [routerLink]="['/admin/torneos', torneoId, 'equipos', 'nuevo']" class="btn-nuevo">
+        + Agregar equipo
+      </a>
+    </div>
   </div>
 
   <div class="alert-success" *ngIf="mensaje()">{{ mensaje() }}</div>
   <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+
+  <!-- Contador cuando hay búsqueda activa -->
+  <div class="resultado-busqueda" *ngIf="busqueda().trim()">
+    {{ equiposFiltrados.length }} resultado(s) para "<strong>{{ busqueda() }}</strong>"
+  </div>
 
   <div class="loading" *ngIf="cargando()">Cargando equipos...</div>
 
@@ -48,13 +74,18 @@
           <button class="btn-aprobar" (click)="aprobar(e)">✅ Aprobar</button>
           <button class="btn-rechazar" (click)="rechazar(e)">❌ Rechazar</button>
         </ng-container>
+
+        <a class="btn-editar" [routerLink]="['/admin/torneos', torneoId, 'equipos', e.id, 'editar']">
+          ✏️ Editar
+        </a>
         <button class="btn-eliminar" (click)="eliminar(e)">🗑️</button>
       </div>
     </div>
 
     <div class="empty-state" *ngIf="equiposFiltrados.length === 0">
       <span class="empty-icono">👥</span>
-      <p>No hay equipos en este filtro</p>
+      <p *ngIf="busqueda().trim()">No se encontraron equipos para "{{ busqueda() }}"</p>
+      <p *ngIf="!busqueda().trim()">No hay equipos en este filtro</p>
     </div>
   </div>
 
