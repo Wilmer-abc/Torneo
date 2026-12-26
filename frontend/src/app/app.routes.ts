@@ -32,6 +32,10 @@ import { ListaTorneosComponent } from './components/torneos/lista-torneos/lista-
 import { FormTorneoComponent } from './components/torneos/form-torneo/form-torneo.component';
 import { DetalleTorneoComponent } from './components/torneos/detalle-torneo/detalle-torneo.component';
 import { TabEquiposComponent } from './components/torneos/tabs/tab-equipos/tab-equipos.component';
+import { FormEquipoComponent } from './components/torneos/form-equipo/form-equipo.component'; 
+import { TabPosicionesComponent } from './components/torneos/tabs/tab-posiciones/tab-posiciones.component';
+import { TabGoleadoresComponent } from './components/torneos/tabs/tab-goleadores/tab-goleadores.component';
+import { TabMultasComponent } from './components/torneos/tabs/tab-multas/tab-multas.component';
 
 // Inscripción pública
 import { FormInscripcionComponent } from './components/inscripcion-publica/form-inscripcion/form-inscripcion.component';
@@ -108,7 +112,15 @@ export const routes: Routes = [
       { path: 'torneos/nuevo', component: FormTorneoComponent },
       { path: 'torneos/:id/editar', component: FormTorneoComponent },
       { path: 'torneos/:id', component: DetalleTorneoComponent },
-      { path: 'torneos/:id/equipos', component: TabEquiposComponent }
+      { path: 'torneos/:id/equipos', component: TabEquiposComponent },
+      { path: 'torneos/:id/equipos/nuevo', component: FormEquipoComponent },
+      { path: 'torneos/:torneoId/equipos/:equipoId/editar', component: FormEquipoComponent },
+      { path: 'torneos/:id/posiciones', component: TabPosicionesComponent },
+      { path: 'torneos/:id/goleadores', component: TabGoleadoresComponent },
+      { path: 'torneos/:id/multas', component: TabMultasComponent },
+
+
+      
     ]
   },
 
