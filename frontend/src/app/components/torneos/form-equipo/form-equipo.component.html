@@ -1,0 +1,85 @@
+<div class="form-equipo">
+  <a [routerLink]="['/admin/torneos', torneoId]" class="btn-volver">← Volver al torneo</a>
+
+  <h1>{{ esEdicion ? '✏️ Editar equipo' : '➕ Nuevo equipo' }}</h1>
+
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+  <div class="loading" *ngIf="cargando()">Cargando equipo...</div>
+
+  <form [formGroup]="form" (ngSubmit)="guardar()" novalidate *ngIf="!cargando()">
+
+    <fieldset>
+      <legend>👥 Datos del equipo</legend>
+
+      <div class="form-group">
+        <label>Nombre del equipo *</label>
+        <input type="text" class="form-control" formControlName="nombre" placeholder="Ej: Los Tigres FC">
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Delegado *</label>
+          <input type="text" class="form-control" formControlName="delegado" placeholder="Nombre completo">
+        </div>
+        <div class="form-group">
+          <label>Teléfono *</label>
+          <input type="tel" class="form-control" formControlName="telefono" placeholder="0000-0000">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Capitán</label>
+          <input type="text" class="form-control" formControlName="capitan" placeholder="Nombre del capitán">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Color principal</label>
+          <input type="text" class="form-control" formControlName="color_principal" placeholder="Ej: Amarillo">
+        </div>
+        <div class="form-group">
+          <label>Color secundario</label>
+          <input type="text" class="form-control" formControlName="color_secundario" placeholder="Ej: Negro">
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>⚽ Jugadores</legend>
+
+      <div class="jugadores-lista" formArrayName="jugadores">
+        <div *ngFor="let jugador of jugadores.controls; let i = index" [formGroupName]="i" class="jugador-item">
+          <div class="jugador-header">
+            <span class="jugador-numero">{{ i + 1 }}</span>
+            <button type="button" class="btn-quitar" (click)="eliminarJugador(i)" *ngIf="jugadores.length > 1">🗑️</button>
+          </div>
+
+          <div class="grid-jugador">
+            <input type="text" class="form-control" formControlName="nombre" placeholder="Nombre del jugador *">
+            <input type="number" class="form-control" formControlName="dorsal" placeholder="Dorsal" min="1" max="99">
+            <select class="form-control" formControlName="posicion">
+              <option value="">Posición</option>
+              <option *ngFor="let p of posiciones" [value]="p">{{ p }}</option>
+            </select>
+            <label class="check-capitan">
+              <input type="checkbox" formControlName="es_capitan">
+              <span>👑 Capitán</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="btn-agregar" (click)="agregarJugador()">+ Agregar otro jugador</button>
+    </fieldset>
+
+    <div class="form-actions">
+      <a [routerLink]="['/admin/torneos', torneoId]" class="btn-cancelar">Cancelar</a>
+      <button type="submit" class="btn-guardar" [disabled]="guardando()">
+        {{ guardando() ? 'Guardando...' : (esEdicion ? 'Guardar cambios' : 'Crear equipo') }}
+      </button>
+    </div>
+
+  </form>
+</div>
