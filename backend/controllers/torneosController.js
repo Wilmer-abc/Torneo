@@ -1,6 +1,8 @@
+// torneosController.js
 const Torneo = require('../models/Torneo');
 const Equipo = require('../models/Equipo');
 const { Op } = require('sequelize');
+
 
 // ============================================
 // LISTAR TODOS LOS TORNEOS
@@ -121,27 +123,6 @@ exports.crear = async (req, res) => {
 };
 
 // ============================================
-// ELIMINAR TORNEO
-// ============================================
-exports.eliminarTorneo = async (req, res) => {
-  try {
-    const { rol, id: userId } = req.usuario;
-    const torneo = await Torneo.findByPk(req.params.id);
-    if (!torneo) return res.status(404).json({ msg: 'Torneo no existe' });
-
-    if (rol === 'ADMIN' && torneo.adminId !== userId)
-      return res.status(403).json({ msg: 'No autorizado' });
-
-    await torneo.destroy();
-    res.json({ msg: 'Torneo eliminado' });
-  } catch (error) {
-    console.error('❌ Error eliminando torneo:', error);
-    res.status(500).json({ msg: 'Error eliminando torneo' });
-  }
-};
-
-
-// ============================================
 // ACTUALIZAR TORNEO
 // ============================================
 exports.actualizar = async (req, res) => {
@@ -231,32 +212,74 @@ exports.cambiarEstado = async (req, res) => {
 };
 
 // ============================================
-// ELIMINAR TORNEO
+// ELIMINAR TORNEO (borrado en cascada con SQL directo)
 // ============================================
 exports.eliminar = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
+    const { rol, id: userId } = req.usuario;
 
-        const torneo = await Torneo.findByPk(id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
-
-        // Verificar que no tenga equipos
-        const totalEquipos = await Equipo.count({ where: { torneo_id: id } });
-        if (totalEquipos > 0) {
-            return res.status(400).json({
-                msg: `No se puede eliminar. El torneo tiene ${totalEquipos} equipos inscritos. Elimina primero los equipos.`
-            });
-        }
-
-        await torneo.destroy();
-
-        console.log(`🗑️ Torneo eliminado: ${torneo.nombre}`);
-
-        res.json({ msg: 'Torneo eliminado' });
-    } catch (error) {
-        console.error('❌ Error eliminando torneo:', error);
-        res.status(500).json({ msg: 'Error eliminando torneo' });
+    const torneo = await Torneo.findByPk(id);
+    if (!torneo) {
+      return res.status(404).json({ msg: 'Torneo no encontrado' });
     }
+
+    if (rol === 'ADMIN' && torneo.adminId && torneo.adminId !== userId) {
+      return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+    }
+
+    const { sequelize } = require('../config/database');
+    const { QueryTypes } = require('sequelize');
+
+    const q = (sql, replacements) =>
+      sequelize.query(sql, { replacements, type: QueryTypes.DELETE });
+
+    // 1. IDs de partidos del torneo
+    const partidos = await sequelize.query(
+      'SELECT id FROM partidos WHERE torneo_id = :id',
+      { replacements: { id }, type: QueryTypes.SELECT }
+    );
+    const partidoIds = partidos.map(p => p.id);
+
+    if (partidoIds.length > 0) {
+      await q('DELETE FROM goles WHERE partido_id IN (:ids)', { ids: partidoIds });
+      await q('DELETE FROM tarjetas WHERE partido_id IN (:ids)', { ids: partidoIds });
+      await q('DELETE FROM actas WHERE partido_id IN (:ids)', { ids: partidoIds });
+      await q('DELETE FROM multas WHERE partido_id IN (:ids)', { ids: partidoIds });
+    }
+
+    // 2. Partidos
+    await q('DELETE FROM partidos WHERE torneo_id = :id', { id });
+
+    // 3. Jugadores de los equipos del torneo
+    const equipos = await sequelize.query(
+      'SELECT id FROM equipos WHERE torneo_id = :id',
+      { replacements: { id }, type: QueryTypes.SELECT }
+    );
+    const equipoIds = equipos.map(e => e.id);
+
+    if (equipoIds.length > 0) {
+      await q('DELETE FROM jugadores WHERE equipo_id IN (:ids)', { ids: equipoIds });
+    }
+
+    // 4. Equipos
+    await q('DELETE FROM equipos WHERE torneo_id = :id', { id });
+
+    // 5. Tablas relacionadas al torneo (si existen)
+    await q('DELETE FROM inscripciones_publicas WHERE torneo_id = :id', { id });
+    await q('DELETE FROM horarios_disponibles WHERE torneo_id = :id', { id });
+    await q('DELETE FROM posiciones WHERE torneo_id = :id', { id });
+    await q('DELETE FROM goleadores WHERE torneo_id = :id', { id });
+    await q('DELETE FROM pagos_equipos WHERE torneo_id = :id', { id });
+    await q('DELETE FROM eliminatorias WHERE torneo_id = :id', { id });
+
+    // 6. Torneo
+    await torneo.destroy();
+
+    console.log(`🗑️ Torneo eliminado en cascada: ${torneo.nombre}`);
+    res.json({ msg: 'Torneo eliminado' });
+  } catch (error) {
+    console.error('❌ Error eliminando torneo:', error);
+    res.status(500).json({ msg: 'Error eliminando torneo', error: error.message });
+  }
 };
