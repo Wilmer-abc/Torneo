@@ -1,3 +1,4 @@
+// equiposController.js
 const Equipo = require('../models/Equipo');
 const Jugador = require('../models/Jugador');
 const Torneo = require('../models/Torneo');
@@ -36,27 +37,25 @@ exports.listarPorTorneo = async (req, res) => {
 // OBTENER UN EQUIPO CON SUS JUGADORES
 // ============================================
 exports.obtenerPorId = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const equipo = await Equipo.findByPk(id, {
-            include: [{
-                model: Jugador,
-                as: 'jugadores',
-                where: { activo: true },
-                required: false
-            }]
-        });
+    const equipo = await Equipo.findByPk(id, {
+      include: [{
+        model: Jugador,
+        as: 'jugadores',
+        where: { activo: true },
+        required: false
+      }]
+    });
 
-        if (!equipo) {
-            return res.status(404).json({ msg: 'Equipo no encontrado' });
-        }
+    if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
 
-        res.json(equipo);
-    } catch (error) {
-        console.error('❌ Error obteniendo equipo:', error);
-        res.status(500).json({ msg: 'Error obteniendo equipo' });
-    }
+    res.json(equipo);
+  } catch (error) {
+    console.error('❌ Error obteniendo equipo:', error);
+    res.status(500).json({ msg: 'Error obteniendo equipo' });
+  }
 };
 
 // ============================================
@@ -120,11 +119,9 @@ exports.crear = async (req, res) => {
                 .map(j => ({
                     equipo_id: nuevoEquipo.id,
                     nombre: j.nombre,
-                    numero: j.numero || null,
                     dorsal: j.dorsal || null,
                     posicion: j.posicion || null,
                     es_capitan: j.es_capitan || false,
-                    fecha_nacimiento: j.fecha_nacimiento || null,
                     activo: true
                 }));
 
@@ -147,22 +144,65 @@ exports.crear = async (req, res) => {
 // ACTUALIZAR EQUIPO
 // ============================================
 exports.actualizar = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const data = req.body;
+  try {
+    const { id } = req.params;
+    const { jugadores, ...dataEquipo } = req.body;
 
-        const equipo = await Equipo.findByPk(id);
-        if (!equipo) {
-            return res.status(404).json({ msg: 'Equipo no encontrado' });
+    const equipo = await Equipo.findByPk(id);
+    if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+    // 1. Actualizar datos del equipo
+    await equipo.update(dataEquipo);
+
+    // 2. Sincronizar jugadores si vienen en el body
+    if (Array.isArray(jugadores)) {
+      const existentes = await Jugador.findAll({
+        where: { equipo_id: id, activo: true }
+      });
+
+      const idsEnviados = jugadores
+        .filter(j => j.id)
+        .map(j => Number(j.id));
+
+      // 2.1 Soft-delete de los que ya no vienen
+      for (const ex of existentes) {
+        if (!idsEnviados.includes(ex.id)) {
+          await ex.update({ activo: false });
         }
+      }
 
-        await equipo.update(data);
+      // 2.2 Crear o actualizar
+      for (const j of jugadores) {
+        if (!j.nombre || !j.nombre.trim()) continue;
 
-        res.json({ msg: 'Equipo actualizado', equipo });
-    } catch (error) {
-        console.error('❌ Error actualizando equipo:', error);
-        res.status(500).json({ msg: 'Error actualizando equipo' });
+        if (j.id) {
+          const ex = await Jugador.findByPk(j.id);
+          if (ex) {
+            await ex.update({
+              nombre: j.nombre.trim(),
+              dorsal: j.dorsal || null,
+              posicion: j.posicion || null,
+              es_capitan: j.es_capitan || false
+            });
+          }
+        } else {
+          await Jugador.create({
+            equipo_id: id,
+            nombre: j.nombre.trim(),
+            dorsal: j.dorsal || null,
+            posicion: j.posicion || null,
+            es_capitan: j.es_capitan || false,
+            activo: true
+          });
+        }
+      }
     }
+
+    res.json({ msg: 'Equipo actualizado', equipo });
+  } catch (error) {
+    console.error('❌ Error actualizando equipo:', error);
+    res.status(500).json({ msg: 'Error actualizando equipo', error: error.message });
+  }
 };
 
 // ============================================
@@ -251,11 +291,9 @@ exports.crearJugador = async (req, res) => {
         const jugador = await Jugador.create({
             equipo_id: equipoId,
             nombre: data.nombre,
-            numero: data.numero,
             dorsal: data.dorsal,
             posicion: data.posicion,
             es_capitan: data.es_capitan || false,
-            fecha_nacimiento: data.fecha_nacimiento,
             activo: true
         });
 
