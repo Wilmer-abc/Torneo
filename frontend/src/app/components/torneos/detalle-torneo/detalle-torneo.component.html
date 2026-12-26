@@ -74,11 +74,11 @@
       </div>
 
       <div *ngSwitchCase="'posiciones'" class="tab-placeholder">
-        📊 Tabla de Posiciones — Próximamente (Fase 5)
+        <app-tab-posiciones [torneoId]="torneo()!.id!"></app-tab-posiciones>
       </div>
 
       <div *ngSwitchCase="'goleadores'" class="tab-placeholder">
-        🥇 Goleadores — Próximamente (Fase 5)
+        <app-tab-goleadores [torneoId]="torneo()!.id!"></app-tab-goleadores>
       </div>
 
       <div *ngSwitchCase="'eliminatorias'" class="tab-placeholder">
@@ -86,7 +86,7 @@
       </div>
 
       <div *ngSwitchCase="'multas'" class="tab-placeholder">
-        💰 Multas — Próximamente (Fase 6)
+        <app-tab-multas [torneoId]="torneo()!.id!"></app-tab-multas>
       </div>
 
     </ng-container>
