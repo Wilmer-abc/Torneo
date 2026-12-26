@@ -164,3 +164,109 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+.btn-editar {
+  padding: 8px 12px;
+  background: #fff;
+  color: #1976d2;
+  border: 1.5px solid #90caf9;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-editar:hover {
+  background: #e3f2fd;
+  border-color: #1976d2;
+}
+
+/* ===== Header con buscador ===== */
+.acciones-header {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ===== Buscador ===== */
+.buscador {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 220px;
+  max-width: 360px;
+}
+
+.buscador-icono {
+  position: absolute;
+  left: 12px;
+  font-size: 0.9rem;
+  color: #78909c;
+  pointer-events: none;
+}
+
+.buscador-input {
+  width: 100%;
+  padding: 10px 36px 10px 36px;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  color: #333;
+  background: #fff;
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.buscador-input:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+.buscador-limpiar {
+  position: absolute;
+  right: 8px;
+  background: #eceff1;
+  color: #546e7a;
+  border: none;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  font-size: 0.75rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+
+.buscador-limpiar:hover {
+  background: #cfd8dc;
+  color: #263238;
+}
+
+/* ===== Contador de resultados ===== */
+.resultado-busqueda {
+  font-size: 0.82rem;
+  color: #546e7a;
+  margin: -6px 0 12px;
+}
+
+/* ===== Responsive ===== */
+@media (max-width: 640px) {
+  .acciones-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .buscador {
+    max-width: none;
+  }
+
+  .btn-nuevo {
+    text-align: center;
+  }
+}
