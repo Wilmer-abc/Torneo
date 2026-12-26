@@ -1,0 +1,99 @@
+<div class="multas-wrapper">
+
+  <div class="multas-header">
+    <div>
+      <h2>💸 Multas por Tarjetas</h2>
+      <p class="subtitulo" *ngIf="torneo() as t">
+        🟨 Amarilla: {{ formatearMoneda(t.multa_amarilla) }}
+        · 🟥 Roja: {{ formatearMoneda(t.multa_roja) }}
+      </p>
+    </div>
+
+    <div class="multas-acciones">
+      <select class="filtro-equipo" (change)="cambiarFiltroEquipo($any($event.target).value)">
+        <option value="">Todos los equipos</option>
+        <option *ngFor="let e of equipos()" [value]="e.id">{{ e.nombre }}</option>
+      </select>
+
+      <button class="btn-recalcular" (click)="recalcular()" [disabled]="recalcularLoading()">
+        {{ recalcularLoading() ? 'Recalculando...' : '🔄 Recalcular' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Totales -->
+  <div class="totales-grid" *ngIf="!cargando() && multas().length > 0">
+    <div class="total-card total-amarillas">
+      <span class="total-icono">🟨</span>
+      <div>
+        <strong>{{ totales().amarillas }}</strong>
+        <small>Amarillas</small>
+      </div>
+    </div>
+    <div class="total-card total-rojas">
+      <span class="total-icono">🟥</span>
+      <div>
+        <strong>{{ totales().rojas }}</strong>
+        <small>Rojas</small>
+      </div>
+    </div>
+    <div class="total-card total-monto">
+      <span class="total-icono">💰</span>
+      <div>
+        <strong>{{ formatearMoneda(totales().monto) }}</strong>
+        <small>Total en multas</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+  <div class="loading" *ngIf="cargando()">Cargando multas...</div>
+
+  <div class="tabla-container" *ngIf="!cargando() && multas().length > 0">
+    <table class="tabla-multas">
+      <thead>
+        <tr>
+          <th class="col-pos">#</th>
+          <th class="col-jugador">Jugador</th>
+          <th class="col-equipo">Equipo</th>
+          <th>Dorsal</th>
+          <th class="col-tarj">🟨</th>
+          <th class="col-tarj">🟥</th>
+          <th>Monto 🟨</th>
+          <th>Monto 🟥</th>
+          <th class="col-total">Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let m of multas(); let i = index">
+          <td class="col-pos">{{ i + 1 }}</td>
+          <td class="col-jugador">
+            <div class="jugador-cell">
+              <span class="jugador-avatar">{{ m.jugador.charAt(0).toUpperCase() }}</span>
+              <span class="jugador-nombre">{{ m.jugador }}</span>
+            </div>
+          </td>
+          <td class="col-equipo">{{ m.equipo }}</td>
+          <td>{{ m.dorsal || '—' }}</td>
+          <td class="col-tarj">
+            <span class="tarj-badge tarj-amarilla" *ngIf="m.amarillas > 0">{{ m.amarillas }}</span>
+            <span class="tarj-vacio" *ngIf="m.amarillas === 0">—</span>
+          </td>
+          <td class="col-tarj">
+            <span class="tarj-badge tarj-roja" *ngIf="m.rojas > 0">{{ m.rojas }}</span>
+            <span class="tarj-vacio" *ngIf="m.rojas === 0">—</span>
+          </td>
+          <td>{{ formatearMoneda(m.monto_amarillas) }}</td>
+          <td>{{ formatearMoneda(m.monto_rojas) }}</td>
+          <td class="col-total">{{ formatearMoneda(m.total) }}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!cargando() && multas().length === 0">
+    <span class="empty-icono">💸</span>
+    <p>No hay multas registradas aún</p>
+  </div>
+
+</div>
