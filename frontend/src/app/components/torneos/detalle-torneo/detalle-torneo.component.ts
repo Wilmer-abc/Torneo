@@ -8,11 +8,16 @@ import { TabEquiposComponent } from '../tabs/tab-equipos/tab-equipos.component';
 import { TabHorariosComponent } from '../tabs/tab-horarios/tab-horarios.component';
 import { TabPartidosComponent } from '../tabs/tab-partidos/tab-partidos.component';
 import { TabArbitrosComponent } from '../tabs/tab-arbitros/tab-arbitros.component';
+import { TabPosicionesComponent } from '../tabs/tab-posiciones/tab-posiciones.component';
+import { TabGoleadoresComponent } from '../tabs/tab-goleadores/tab-goleadores.component';
+import { TabMultasComponent } from '../tabs/tab-multas/tab-multas.component';
 
 @Component({
     selector: 'app-detalle-torneo',
     standalone: true,
-    imports: [CommonModule, RouterLink, TabEquiposComponent, TabPartidosComponent, TabHorariosComponent, TabArbitrosComponent],
+    imports: [CommonModule, RouterLink, TabEquiposComponent, 
+        TabPartidosComponent, TabHorariosComponent, TabArbitrosComponent, 
+        TabPosicionesComponent, TabGoleadoresComponent, TabMultasComponent],
     templateUrl: './detalle-torneo.component.html',
     styleUrl: './detalle-torneo.component.css'
 })
