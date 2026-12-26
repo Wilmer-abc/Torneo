@@ -1,0 +1,71 @@
+<div class="posiciones-wrapper">
+
+  <div class="posiciones-header">
+    <h2>📊 Tabla de Posiciones</h2>
+    <button class="btn-recalcular" (click)="recalcular()" [disabled]="recalcularLoading()">
+      {{ recalcularLoading() ? 'Recalculando...' : '🔄 Recalcular' }}
+    </button>
+  </div>
+
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+  <div class="loading" *ngIf="cargando()">Cargando tabla...</div>
+
+  <div class="tabla-container" *ngIf="!cargando() && tabla().length > 0">
+    <table class="tabla-posiciones">
+      <thead>
+        <tr>
+          <th class="col-pos">#</th>
+          <th class="col-equipo">Equipo</th>
+          <th>PJ</th>
+          <th>G</th>
+          <th>E</th>
+          <th>P</th>
+          <th>GF</th>
+          <th>GC</th>
+          <th>DG</th>
+          <th>Pts</th>
+          <th class="col-forma">Últimos 5</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let f of tabla(); let i = index" [class]="getPosicionClass(i)">
+          <td class="col-pos">
+            <span class="pos-badge">{{ i + 1 }}</span>
+          </td>
+          <td class="col-equipo">
+            <div class="equipo-cell">
+              <span class="equipo-avatar">{{ f.nombre.charAt(0).toUpperCase() }}</span>
+              <span class="equipo-nombre">{{ f.nombre }}</span>
+            </div>
+          </td>
+          <td>{{ f.pj }}</td>
+          <td>{{ f.pg }}</td>
+          <td>{{ f.pe }}</td>
+          <td>{{ f.pp }}</td>
+          <td>{{ f.gf }}</td>
+          <td>{{ f.gc }}</td>
+          <td>{{ f.dg > 0 ? '+' + f.dg : f.dg }}</td>
+          <td class="col-puntos">{{ f.puntos }}</td>
+          <td class="col-forma">
+            <div class="forma-badges" *ngIf="f.forma?.length">
+              <span
+                *ngFor="let r of f.forma"
+                class="forma-badge"
+                [class]="getFormaClass(r)"
+                [title]="r === 'G' ? 'Ganó' : r === 'E' ? 'Empató' : 'Perdió'">
+                {{ r }}
+              </span>
+            </div>
+            <span class="sin-forma" *ngIf="!f.forma?.length">—</span>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="empty-state" *ngIf="!cargando() && tabla().length === 0">
+    <span class="empty-icono">📊</span>
+    <p>No hay partidos finalizados aún</p>
+  </div>
+
+</div>
