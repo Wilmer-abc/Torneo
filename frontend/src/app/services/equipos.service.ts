@@ -42,15 +42,15 @@ export class EquiposService {
     }
 
     obtener(id: number): Observable<Equipo> {
-        return this.http.get<Equipo>(`${this.apiUrl}/${id}`);
+    return this.http.get<Equipo>(`${this.apiUrl}/${id}`);
     }
 
-    crear(data: Equipo): Observable<any> {
-        return this.http.post(this.apiUrl, data);
+    crear(data: any): Observable<any> {
+    return this.http.post(this.apiUrl, data);
     }
 
-    actualizar(id: number, data: Equipo): Observable<any> {
-        return this.http.put(`${this.apiUrl}/${id}`, data);
+    actualizar(id: number, data: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/${id}`, data);
     }
 
     cambiarEstado(id: number, estado_inscripcion: string, observaciones?: string): Observable<any> {
