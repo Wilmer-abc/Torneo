@@ -15,10 +15,6 @@ const Jugador = sequelize.define('jugadores', {
         type: DataTypes.STRING(100),
         allowNull: false
     },
-    numero: {
-        type: DataTypes.INTEGER,
-        allowNull: true
-    },
     dorsal: {
         type: DataTypes.INTEGER,
         allowNull: true
@@ -30,10 +26,6 @@ const Jugador = sequelize.define('jugadores', {
     es_capitan: {
         type: DataTypes.BOOLEAN,
         defaultValue: false
-    },
-    fecha_nacimiento: {
-        type: DataTypes.DATEONLY,
-        allowNull: true
     },
     activo: {
         type: DataTypes.BOOLEAN,
