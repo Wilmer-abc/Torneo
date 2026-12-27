@@ -23,6 +23,7 @@ const goleadoresRoutes = require('./routes/goleadoresRoutes');
 const horariosRoutes = require('./routes/horariosRoutes');
 const partidosRoutes = require('./routes/partidosRoutes');
 const multasRoutes = require('./routes/multasRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
 
 const Gol = require('./models/Gol');
 const Tarjeta = require('./models/Tarjeta');
@@ -109,6 +110,8 @@ app.use('/api/actas', actasRoutes);
 app.use('/api/posiciones', posicionesRoutes);
 app.use('/api/goleadores', goleadoresRoutes);
 app.use('/api/multas', multasRoutes);
+app.use('/api/dashboard', dashboardRoutes);
+
 
 // Ruta de prueba
 app.get('/', (req, res) => {

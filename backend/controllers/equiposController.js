@@ -5,16 +5,26 @@ const Torneo = require('../models/Torneo');
 const { Op } = require('sequelize');
 
 // ============================================
+// Helper: verifica que el torneo pertenezca al ADMIN
+// ============================================
+// Helper: verifica que el torneo pertenezca al ADMIN
+async function verificarDuenoTorneo(req, torneoId) {
+  if (req.usuario.rol !== 'ADMIN') return true;
+  const torneo = await Torneo.findByPk(torneoId);
+  return torneo && torneo.adminId === req.usuario.id;
+}
+
+// ============================================
 // LISTAR EQUIPOS DE UN TORNEO
 // ============================================
 exports.listarPorTorneo = async (req, res) => {
-    try {
-        const { torneoId } = req.params;
+  try {
+    const { torneoId } = req.params;
 
-        const equipos = await Equipo.findAll({
-            where: { torneo_id: torneoId },
-            order: [['nombre', 'ASC']]
-        });
+    const ok = await verificarDuenoTorneo(req, torneoId);
+    if (!ok) return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+
+    const equipos = await Equipo.findAll({ where: { torneo_id: torneoId }, order: [['nombre', 'ASC']] });
 
         // Agregar cantidad de jugadores
         const equiposConJugadores = await Promise.all(
@@ -41,13 +51,12 @@ exports.obtenerPorId = async (req, res) => {
     const { id } = req.params;
 
     const equipo = await Equipo.findByPk(id, {
-      include: [{
-        model: Jugador,
-        as: 'jugadores',
-        where: { activo: true },
-        required: false
-      }]
+      include: [{ model: Jugador, where: { activo: true }, required: false }]
     });
+    if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+    const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+    if (!ok) return res.status(403).json({ msg: 'No autorizado sobre este equipo' });
 
     if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
 
@@ -82,9 +91,9 @@ exports.crear = async (req, res) => {
 
         // Verificar que el torneo exista
         const torneo = await Torneo.findByPk(torneo_id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
 
         // Verificar que no exista un equipo con el mismo nombre en el torneo
         const existe = await Equipo.findOne({
@@ -150,6 +159,9 @@ exports.actualizar = async (req, res) => {
 
     const equipo = await Equipo.findByPk(id);
     if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+    const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+    if (!ok) return res.status(403).json({ msg: 'No autorizado sobre este equipo' });
 
     // 1. Actualizar datos del equipo
     await equipo.update(dataEquipo);
@@ -218,9 +230,10 @@ exports.cambiarEstadoInscripcion = async (req, res) => {
         }
 
         const equipo = await Equipo.findByPk(id);
-        if (!equipo) {
-            return res.status(404).json({ msg: 'Equipo no encontrado' });
-        }
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         await equipo.update({
             estado_inscripcion,
@@ -244,9 +257,10 @@ exports.eliminar = async (req, res) => {
         const { id } = req.params;
 
         const equipo = await Equipo.findByPk(id);
-        if (!equipo) {
-            return res.status(404).json({ msg: 'Equipo no encontrado' });
-        }
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         // Eliminar jugadores primero
         await Jugador.destroy({ where: { equipo_id: id } });
@@ -266,8 +280,12 @@ exports.eliminar = async (req, res) => {
 // ============================================
 exports.listarJugadores = async (req, res) => {
     try {
-        const { equipoId } = req.params;
-        const jugadores = await Jugador.findAll({
+        const equipo = await Equipo.findByPk(equipoId);
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
+                const jugadores = await Jugador.findAll({
             where: { equipo_id: equipoId, activo: true },
             order: [['dorsal', 'ASC'], ['nombre', 'ASC']]
         });
@@ -284,9 +302,10 @@ exports.crearJugador = async (req, res) => {
         const data = req.body;
 
         const equipo = await Equipo.findByPk(equipoId);
-        if (!equipo) {
-            return res.status(404).json({ msg: 'Equipo no encontrado' });
-        }
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         const jugador = await Jugador.create({
             equipo_id: equipoId,
@@ -307,11 +326,12 @@ exports.crearJugador = async (req, res) => {
 exports.actualizarJugador = async (req, res) => {
     try {
         const { id } = req.params;
-        const jugador = await Jugador.findByPk(id);
-        if (!jugador) {
-            return res.status(404).json({ msg: 'Jugador no encontrado' });
-        }
-        await jugador.update(req.body);
+        const equipo = await Equipo.findByPk(equipoId);
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
+                await jugador.update(req.body);
         res.json({ msg: 'Jugador actualizado', jugador });
     } catch (error) {
         console.error('❌ Error:', error);
@@ -322,11 +342,12 @@ exports.actualizarJugador = async (req, res) => {
 exports.eliminarJugador = async (req, res) => {
     try {
         const { id } = req.params;
-        const jugador = await Jugador.findByPk(id);
-        if (!jugador) {
-            return res.status(404).json({ msg: 'Jugador no encontrado' });
-        }
-        await jugador.update({ activo: false });   // soft delete
+        const equipo = await Equipo.findByPk(equipoId);
+        if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, equipo.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
+                await jugador.update({ activo: false });   // soft delete
         res.json({ msg: 'Jugador desactivado' });
     } catch (error) {
         console.error('❌ Error:', error);

@@ -1,0 +1,214 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <header class="dashboard-header">
+    <div>
+      <h1>📊 Panel del Administrador</h1>
+      <p>Bienvenido, {{ userName }}</p>
+    </div>
+    <button class="btn-refresh" (click)="cargar()" [disabled]="cargando()">
+      {{ cargando() ? 'Cargando...' : '🔄 Actualizar' }}
+    </button>
+  </header>
+
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+  <div class="loading" *ngIf="cargando()">Cargando dashboard...</div>
+
+  <ng-container *ngIf="!cargando() && data() as d">
+
+    <!-- KPIs -->
+    <section class="kpis-grid">
+      <div class="kpi-card kpi-blue">
+        <span class="kpi-icono">🏆</span>
+        <div>
+          <strong>{{ d.kpis.torneosActivos }}</strong>
+          <small>Torneos activos</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-green">
+        <span class="kpi-icono">👥</span>
+        <div>
+          <strong>{{ d.kpis.totalEquipos }}</strong>
+          <small>Equipos inscritos</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-orange">
+        <span class="kpi-icono">⏳</span>
+        <div>
+          <strong>{{ d.kpis.equiposPendientes }}</strong>
+          <small>Equipos por aprobar</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-purple">
+        <span class="kpi-icono">⚽</span>
+        <div>
+          <strong>{{ d.kpis.partidosPendientes }}</strong>
+          <small>Partidos pendientes</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-teal">
+        <span class="kpi-icono">👨‍⚖️</span>
+        <div>
+          <strong>{{ d.kpis.arbitrosActivos }}</strong>
+          <small>Árbitros activos</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-red">
+        <span class="kpi-icono">💸</span>
+        <div>
+          <strong>{{ formatearMoneda(d.kpis.multasTotales) }}</strong>
+          <small>Multas acumuladas</small>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-cyan">
+        <span class="kpi-icono">📅</span>
+        <div>
+            <strong>{{ d.kpis.reservacionesHoy }}</strong>
+            <small>Reservas hoy</small>
+        </div>
+        </div>
+
+        <div class="kpi-card kpi-indigo">
+        <span class="kpi-icono">💰</span>
+        <div>
+            <strong>{{ formatearMoneda(d.kpis.ingresosReservacionesMes) }}</strong>
+            <small>Ingresos reservas (mes)</small>
+        </div>
+      </div>
+    </section>
+
+    <!-- Alertas de pendientes -->
+    <section class="alertas-section" *ngIf="d.kpis.equiposPendientes > 0 || d.kpis.arbitrosPendientes > 0">
+      <div class="alerta-card" *ngIf="d.kpis.equiposPendientes > 0">
+        <span class="alerta-icono">⏳</span>
+        <div>
+          <strong>{{ d.kpis.equiposPendientes }} equipo(s) por aprobar</strong>
+          <p>Revisa las inscripciones pendientes en tus torneos</p>
+        </div>
+        <a routerLink="/admin/torneos" class="btn-alerta">Ver torneos</a>
+      </div>
+
+      <div class="alerta-card" *ngIf="d.kpis.arbitrosPendientes > 0">
+        <span class="alerta-icono">👨‍⚖️</span>
+        <div>
+          <strong>{{ d.kpis.arbitrosPendientes }} árbitro(s)/encargado(s) pendientes</strong>
+          <p>Aún no han canjeado su código de acceso</p>
+        </div>
+        <a routerLink="/admin/equipo" class="btn-alerta">Ver equipo</a>
+      </div>
+    </section>
+
+    <!-- Torneos activos -->
+    <section class="seccion">
+      <div class="seccion-header">
+        <h2>🏆 Torneos activos</h2>
+        <a routerLink="/admin/torneos" class="btn-ver-todos">Ver todos →</a>
+      </div>
+
+      <div class="torneos-grid" *ngIf="d.torneosActivos.length > 0">
+        <a *ngFor="let t of d.torneosActivos"
+           [routerLink]="['/admin/torneos', t.id]"
+           class="torneo-card">
+          <div class="torneo-top">
+            <span class="torneo-icono">🏆</span>
+            <span class="torneo-estado" [class]="getEstadoClass(t.estado)">
+              {{ getEstadoLabel(t.estado) }}
+            </span>
+          </div>
+          <h3>{{ t.nombre }}</h3>
+          <p class="torneo-anio">{{ t.anio }}</p>
+          <div class="torneo-meta">
+            <span>📅 {{ formatearFecha(t.fecha_inicio) }}</span>
+          </div>
+        </a>
+      </div>
+
+      <div class="empty-mini" *ngIf="d.torneosActivos.length === 0">
+        <p>No tienes torneos activos. <a routerLink="/admin/torneos/nuevo">Crea uno</a></p>
+      </div>
+    </section>
+
+    <!-- Próximos partidos -->
+    <section class="seccion" *ngIf="d.proximosPartidos.length > 0">
+      <div class="seccion-header">
+        <h2>📅 Próximos partidos</h2>
+      </div>
+      <div class="partidos-lista">
+        <div class="partido-item" *ngFor="let p of d.proximosPartidos">
+          <div class="partido-fecha">
+            <strong>{{ formatearFecha(p.fecha) }}</strong>
+            <small>{{ p.hora }}</small>
+          </div>
+          <div class="partido-equipos">
+            <span>{{ p.local?.nombre || 'Local' }}</span>
+            <span class="vs">vs</span>
+            <span>{{ p.visitante?.nombre || 'Visitante' }}</span>
+          </div>
+          <div class="partido-arbitro">
+            <span *ngIf="p.arbitro">👨‍⚖️ {{ p.arbitro.nombre }}</span>
+            <span *ngIf="!p.arbitro" class="sin-arbitro">Sin árbitro</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reservaciones próximas -->
+    <section class="seccion">
+    <div class="seccion-header">
+        <h2>📅 Próximas reservaciones</h2>
+        <a routerLink="/admin/reservaciones" class="btn-ver-todos">Ver todas →</a>
+    </div>
+
+    <div class="reservas-lista" *ngIf="d.proximasReservaciones.length > 0; else sinReservas">
+        <div class="reserva-item" *ngFor="let r of d.proximasReservaciones">
+        <div class="reserva-fecha">
+            <strong>{{ formatearFecha(r.fecha) }}</strong>
+            <small>{{ r.hora_inicio }} - {{ r.hora_fin }}</small>
+        </div>
+        <div class="reserva-info">
+            <strong>{{ r.nombre }}</strong>
+            <small>📞 {{ r.telefono }}</small>
+        </div>
+        <span class="reserva-estado" [class]="'reserva-' + r.estado">{{ r.estado }}</span>
+        <span class="reserva-costo">{{ formatearMoneda(r.costo) }}</span>
+        </div>
+    </div>
+
+    <ng-template #sinReservas>
+        <div class="empty-mini">
+        <p>No tienes reservaciones registradas. <a routerLink="/admin/reservaciones/nueva">Crear una</a></p>
+        </div>
+    </ng-template>
+    </section>
+
+    <!-- Accesos rápidos -->
+    <section class="seccion">
+      <h2>⚡ Accesos rápidos</h2>
+      <div class="accesos-grid">
+        <a routerLink="/admin/torneos/nuevo" class="acceso-card">
+          <span class="acceso-icono">➕</span>
+          <span>Nuevo torneo</span>
+        </a>
+        <a routerLink="/admin/equipo" class="acceso-card">
+          <span class="acceso-icono">👥</span>
+          <span>Invitar árbitro/encargado</span>
+        </a>
+        <a routerLink="/admin/reservaciones" class="acceso-card">
+          <span class="acceso-icono">📅</span>
+          <span>Reservaciones</span>
+        </a>
+        <a routerLink="/admin/reservaciones/reportes" class="acceso-card">
+          <span class="acceso-icono">📈</span>
+          <span>Reportes</span>
+        </a>
+      </div>
+    </section>
+
+  </ng-container>
+</div>

@@ -1,3 +1,4 @@
+// horariosController.js
 const HorarioDisponible = require('../models/HorarioDisponible');
 const Torneo = require('../models/Torneo');
 
@@ -12,6 +13,11 @@ exports.listarPorTorneo = async (req, res) => {
             where: { torneo_id: torneoId, activo: true },
             order: [['dia_semana', 'ASC'], ['hora', 'ASC']]
         });
+
+        const torneo = await Torneo.findByPk(torneoId);
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado' });
 
         res.json(horarios);
     } catch (error) {
@@ -31,9 +37,13 @@ exports.crear = async (req, res) => {
             return res.status(400).json({ msg: 'Faltan campos obligatorios' });
         }
 
-        const torneo = await Torneo.findByPk(torneo_id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
+        const torneo = await Torneo.findByPk(torneoId);
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado' });
+
+        if (!esDuenoTorneo(req, torneo)) {
+            return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
         }
 
         // Verificar duplicado
@@ -81,10 +91,10 @@ exports.crearLote = async (req, res) => {
             return res.status(400).json({ msg: 'Faltan datos' });
         }
 
-        const torneo = await Torneo.findByPk(torneo_id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
+        const torneo = await Torneo.findByPk(torneoId);
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado' });
 
         const creados = [];
         const errores = [];

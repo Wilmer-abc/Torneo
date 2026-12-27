@@ -39,6 +39,10 @@ const Torneo = sequelize.define('torneos', {
         type: DataTypes.STRING(20),
         defaultValue: 'inscripcion'
         // estados: 'inscripcion', 'en_curso', 'finalizado', 'cancelado'
+    },
+    adminId: {
+        type: DataTypes.INTEGER,
+        allowNull: true
     }
 }, {
     timestamps: false,

@@ -1,3 +1,4 @@
+// arbitrosController.js
 const Usuario = require('../models/Usuario');
 const Partido = require('../models/Partido');
 const Equipo = require('../models/Equipo');
@@ -8,21 +9,18 @@ const { Op } = require('sequelize');
 // LISTAR ÁRBITROS DISPONIBLES
 // ============================================
 exports.listar = async (req, res) => {
-    try {
-        const arbitros = await Usuario.findAll({
-            where: {
-                rol: 'ARBITRO',
-                estado: 'activo'
-            },
-            attributes: ['id', 'nombre', 'email', 'usuario'],
-            order: [['nombre', 'ASC']]
-        });
+  try {
+    const { rol, id: adminId } = req.usuario;
+    const where = { rol: 'ARBITRO', estado: 'activo' };
+    if (rol === 'ADMIN') where.adminId = adminId;
 
-        res.json(arbitros);
-    } catch (error) {
-        console.error('❌ Error listando árbitros:', error);
-        res.status(500).json({ msg: 'Error listando árbitros' });
-    }
+    const arbitros = await Usuario.findAll({
+      where,
+      attributes: ['id', 'nombre', 'email', 'usuario'],
+      order: [['nombre', 'ASC']]
+    });
+    res.json(arbitros);
+  } catch (error) { /* ... */ }
 };
 
 // ============================================
@@ -71,6 +69,12 @@ exports.detallePartido = async (req, res) => {
 
         if (partido.arbitro_id !== arbitroId && req.usuario.rol !== 'ADMIN' && req.usuario.rol !== 'SUPER_ADMIN') {
             return res.status(403).json({ msg: 'No tienes permiso para ver este partido' });
+        }
+
+        if (req.usuario.rol === 'ADMIN') {
+        const torneo = await Torneo.findByPk(partido.torneo_id);
+        if (!torneo || torneo.adminId !== req.usuario.id)
+            return res.status(403).json({ msg: 'No autorizado sobre este partido' });
         }
 
         res.json(partido);

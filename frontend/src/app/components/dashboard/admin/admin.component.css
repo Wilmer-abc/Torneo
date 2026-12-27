@@ -1,0 +1,462 @@
+.dashboard {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px;
+}
+
+.dashboard-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dashboard-header h1 {
+  margin: 0 0 4px;
+  font-size: 1.4rem;
+  color: #0d47a1;
+}
+
+.dashboard-header p {
+  margin: 0;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.btn-refresh {
+  padding: 8px 16px;
+  background: #fff;
+  color: #1976d2;
+  border: 1.5px solid #90caf9;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-refresh:hover:not(:disabled) {
+  background: #e3f2fd;
+}
+
+.btn-refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.alert-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #c62828;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+/* KPIs */
+.kpis-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.kpi-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #1976d2;
+}
+
+.kpi-icono {
+  font-size: 1.8rem;
+}
+
+.kpi-card strong {
+  display: block;
+  font-size: 1.3rem;
+  color: #0d47a1;
+}
+
+.kpi-card small {
+  font-size: 0.75rem;
+  color: #78909c;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.kpi-blue   { border-left-color: #1976d2; }
+.kpi-green  { border-left-color: #2e7d32; }
+.kpi-orange { border-left-color: #f57c00; }
+.kpi-purple { border-left-color: #6a1b9a; }
+.kpi-teal   { border-left-color: #00897b; }
+.kpi-red    { border-left-color: #c62828; }
+
+/* Alertas */
+.alertas-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.alerta-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: #fff8e1;
+  border-left: 4px solid #f57c00;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  flex-wrap: wrap;
+}
+
+.alerta-icono {
+  font-size: 1.4rem;
+}
+
+.alerta-card strong {
+  display: block;
+  color: #e65100;
+  font-size: 0.95rem;
+}
+
+.alerta-card p {
+  margin: 2px 0 0;
+  color: #6d4c41;
+  font-size: 0.8rem;
+}
+
+.btn-alerta {
+  margin-left: auto;
+  padding: 6px 14px;
+  background: #f57c00;
+  color: #fff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.btn-alerta:hover {
+  background: #ef6c00;
+}
+
+/* Secciones */
+.seccion {
+  margin-bottom: 28px;
+}
+
+.seccion h2 {
+  font-size: 1.1rem;
+  color: #0d47a1;
+  margin: 0 0 12px;
+}
+
+.seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seccion-header h2 {
+  margin: 0;
+}
+
+.btn-ver-todos {
+  font-size: 0.85rem;
+  color: #1976d2;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.btn-ver-todos:hover {
+  text-decoration: underline;
+}
+
+/* Torneos activos */
+.torneos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.torneo-card {
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.2s;
+  border-left: 4px solid #1976d2;
+}
+
+.torneo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+
+.torneo-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.torneo-icono {
+  font-size: 1.5rem;
+}
+
+.torneo-estado {
+  font-size: 0.65rem;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.estado-inscripcion { background: #fff3e0; color: #e65100; }
+.estado-en_curso    { background: #e8f5e9; color: #2e7d32; }
+.estado-finalizado  { background: #e3f2fd; color: #0d47a1; }
+.estado-cancelado   { background: #ffebee; color: #c62828; }
+
+.torneo-card h3 {
+  margin: 0 0 4px;
+  font-size: 1rem;
+  color: #0d47a1;
+}
+
+.torneo-anio {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.torneo-meta {
+  font-size: 0.8rem;
+  color: #546e7a;
+}
+
+.empty-mini {
+  background: #fff;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  color: #666;
+  font-size: 0.9rem;
+}
+
+.empty-mini a {
+  color: #1976d2;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Próximos partidos */
+.partidos-lista {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.partido-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eceff1;
+  flex-wrap: wrap;
+}
+
+.partido-item:last-child {
+  border-bottom: none;
+}
+
+.partido-fecha {
+  min-width: 80px;
+  text-align: center;
+}
+
+.partido-fecha strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #0d47a1;
+}
+
+.partido-fecha small {
+  font-size: 0.75rem;
+  color: #78909c;
+}
+
+.partido-equipos {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: #263238;
+  min-width: 200px;
+  flex-wrap: wrap;
+}
+
+.partido-equipos .vs {
+  color: #b0bec5;
+  font-size: 0.8rem;
+  font-weight: 400;
+}
+
+.partido-arbitro {
+  font-size: 0.8rem;
+  color: #546e7a;
+}
+
+.sin-arbitro {
+  color: #c62828;
+  font-weight: 600;
+}
+
+/* Accesos rápidos */
+.accesos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.acceso-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  background: #fff;
+  border-radius: 12px;
+  text-decoration: none;
+  color: #263238;
+  font-weight: 600;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.15s, box-shadow 0.2s;
+  border-left: 4px solid #1976d2;
+}
+
+.acceso-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+}
+
+.acceso-icono {
+  font-size: 1.3rem;
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .dashboard-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-refresh {
+    width: 100%;
+  }
+
+  .partido-item {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .partido-fecha {
+    text-align: left;
+  }
+}
+
+.kpi-cyan   { border-left-color: #00acc1; }
+.kpi-indigo { border-left-color: #3949ab; }
+
+/* Reservaciones */
+.reservas-lista {
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.reserva-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #eceff1;
+  flex-wrap: wrap;
+}
+
+.reserva-item:last-child {
+  border-bottom: none;
+}
+
+.reserva-fecha {
+  min-width: 110px;
+}
+
+.reserva-fecha strong {
+  display: block;
+  font-size: 0.85rem;
+  color: #0d47a1;
+}
+
+.reserva-fecha small {
+  font-size: 0.75rem;
+  color: #78909c;
+}
+
+.reserva-info {
+  flex: 1;
+  min-width: 180px;
+}
+
+.reserva-info strong {
+  display: block;
+  font-size: 0.9rem;
+  color: #263238;
+}
+
+.reserva-info small {
+  font-size: 0.78rem;
+  color: #78909c;
+}
+
+.reserva-estado {
+  font-size: 0.7rem;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.reserva-confirmada { background: #e8f5e9; color: #2e7d32; }
+.reserva-pendiente  { background: #fff3e0; color: #e65100; }
+.reserva-cancelada  { background: #ffebee; color: #c62828; }
+
+.reserva-costo {
+  font-weight: 700;
+  color: #0d47a1;
+  font-size: 0.9rem;
+}

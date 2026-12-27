@@ -1,3 +1,4 @@
+// actasController.js
 const Partido = require('../models/Partido');
 const Equipo = require('../models/Equipo');
 const Jugador = require('../models/Jugador');
@@ -41,6 +42,12 @@ exports.obtenerActa = async (req, res) => {
 
         if (!partido) {
             return res.status(404).json({ msg: 'Partido no encontrado' });
+        }
+
+        if (req.usuario.rol === 'ADMIN') {
+        const torneo = await Torneo.findByPk(partido.torneo_id);
+        if (!torneo || torneo.adminId !== req.usuario.id)
+            return res.status(403).json({ msg: 'No autorizado sobre este partido' });
         }
 
         // Obtener goles

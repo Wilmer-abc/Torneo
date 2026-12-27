@@ -1,3 +1,4 @@
+// generarJWT.js
 const jwt = require('jsonwebtoken');
 
 function generarJWT(usuario) {

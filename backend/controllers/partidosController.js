@@ -1,3 +1,4 @@
+// partidosController.js
 const Partido = require('../models/Partido');
 const Equipo = require('../models/Equipo');
 const HorarioDisponible = require('../models/HorarioDisponible');
@@ -13,6 +14,12 @@ const DIAS_SEMANA = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Vier
 function getDiaSemana(fechaStr) {
     const fecha = new Date(fechaStr + 'T12:00:00');
     return DIAS_SEMANA[fecha.getDay()];
+}
+
+async function verificarDuenoTorneo(req, torneoId) {
+  if (req.usuario.rol !== 'ADMIN') return true;
+  const torneo = await Torneo.findByPk(torneoId);
+  return torneo && torneo.adminId === req.usuario.id;
 }
 
 function getSiguienteFecha(diaSemana, desdeFecha) {
@@ -41,7 +48,8 @@ exports.listarPorTorneo = async (req, res) => {
     try {
         const { torneoId } = req.params;
         const { jornada, fase, equipoId } = req.query;
-
+        const ok = await verificarDuenoTorneo(req, torneoId);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
         const where = { torneo_id: torneoId };
         if (jornada) where.jornada = jornada;
         if (fase) where.fase = fase;
@@ -77,15 +85,15 @@ exports.obtenerPorId = async (req, res) => {
 
         const partido = await Partido.findByPk(id, {
             include: [
-                { model: Equipo, as: 'local', attributes: ['id', 'nombre', 'logo'] },
-                { model: Equipo, as: 'visitante', attributes: ['id', 'nombre', 'logo'] },
+                { model: Equipo, as: 'local', attributes: ['id', 'nombre', 'logo', 'color_principal'] },
+                { model: Equipo, as: 'visitante', attributes: ['id', 'nombre', 'logo', 'color_principal'] },
                 { model: Usuario, as: 'arbitro', attributes: ['id', 'nombre'], required: false }
             ]
         });
+        if (!partido) return res.status(404).json({ msg: 'Partido no encontrado' });
 
-        if (!partido) {
-            return res.status(404).json({ msg: 'Partido no encontrado' });
-        }
+        const ok = await verificarDuenoTorneo(req, partido.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         res.json(partido);
     } catch (error) {
@@ -104,9 +112,9 @@ exports.generarPartidos = async (req, res) => {
 
         // Verificar torneo
         const torneo = await Torneo.findByPk(torneoId);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
 
         // Obtener equipos aprobados
         const equipos = await Equipo.findAll({
@@ -282,6 +290,8 @@ exports.crear = async (req, res) => {
             cancha: cancha || 'Principal',
             estado: 'programado'
         });
+        const ok = await verificarDuenoTorneo(req, torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         res.json({ msg: 'Partido creado', partido });
     } catch (error) {
@@ -299,15 +309,18 @@ exports.asignarArbitro = async (req, res) => {
         const { arbitro_id } = req.body;
 
         const partido = await Partido.findByPk(id);
-        if (!partido) {
-            return res.status(404).json({ msg: 'Partido no encontrado' });
-        }
+        if (!partido) return res.status(404).json({ msg: 'Partido no encontrado' });
 
+        const ok = await verificarDuenoTorneo(req, partido.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
+
+        // Además, el árbitro debe pertenecer al ADMIN
         if (arbitro_id) {
-            const arbitro = await Usuario.findByPk(arbitro_id);
-            if (!arbitro || arbitro.rol !== 'ARBITRO') {
-                return res.status(400).json({ msg: 'Árbitro inválido' });
-            }
+        const arbitro = await Usuario.findByPk(arbitro_id);
+        if (!arbitro || arbitro.rol !== 'ARBITRO')
+            return res.status(400).json({ msg: 'Árbitro inválido' });
+        if (req.usuario.rol === 'ADMIN' && arbitro.adminId !== req.usuario.id)
+            return res.status(403).json({ msg: 'Árbitro no pertenece a tu organización' });
         }
 
         await partido.update({ arbitro_id: arbitro_id || null });
@@ -326,9 +339,10 @@ exports.actualizar = async (req, res) => {
     try {
         const { id } = req.params;
         const partido = await Partido.findByPk(id);
-        if (!partido) {
-            return res.status(404).json({ msg: 'Partido no encontrado' });
-        }
+        if (!partido) return res.status(404).json({ msg: 'Partido no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, partido.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         if (partido.acta_cerrada) {
             return res.status(400).json({
@@ -352,9 +366,10 @@ exports.eliminar = async (req, res) => {
         const { id } = req.params;
 
         const partido = await Partido.findByPk(id);
-        if (!partido) {
-            return res.status(404).json({ msg: 'Partido no encontrado' });
-        }
+        if (!partido) return res.status(404).json({ msg: 'Partido no encontrado' });
+
+        const ok = await verificarDuenoTorneo(req, partido.torneo_id);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
 
         if (partido.acta_cerrada) {
             return res.status(400).json({
@@ -377,6 +392,8 @@ exports.eliminarTodos = async (req, res) => {
     try {
         const { torneoId } = req.params;
 
+        const ok = await verificarDuenoTorneo(req, torneoId);
+        if (!ok) return res.status(403).json({ msg: 'No autorizado' });
         const partidos = await Partido.findAll({ where: { torneo_id: torneoId } });
         const cerrados = partidos.filter(p => p.acta_cerrada).length;
 

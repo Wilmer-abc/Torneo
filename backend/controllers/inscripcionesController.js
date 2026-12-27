@@ -1,3 +1,4 @@
+// inscripcionesController.js
 const crypto = require('crypto');
 const Equipo = require('../models/Equipo');
 const Jugador = require('../models/Jugador');
@@ -12,9 +13,9 @@ exports.generarCodigo = async (req, res) => {
         const { torneoId } = req.params;
 
         const torneo = await Torneo.findByPk(torneoId);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+        if (req.usuario.rol === 'ADMIN' && torneo.adminId !== req.usuario.id)
+        return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
 
         // Buscar si ya existe uno activo
         let inscripcion = await InscripcionPublica.findOne({

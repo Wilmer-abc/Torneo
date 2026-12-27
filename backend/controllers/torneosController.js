@@ -3,15 +3,22 @@ const Torneo = require('../models/Torneo');
 const Equipo = require('../models/Equipo');
 const { Op } = require('sequelize');
 
+// Helper: verifica que el torneo pertenezca al ADMIN logueado
+function esDuenoTorneo(req, torneo) {
+  if (!torneo) return false;
+  // SUPER_ADMIN puede ver/editar cualquier torneo
+  if (req.usuario.rol !== 'ADMIN') return true;
+  return torneo.adminId === req.usuario.id;
+}
 
 // ============================================
 // LISTAR TODOS LOS TORNEOS
 // ============================================
 exports.listar = async (req, res) => {
     try {
-        const torneos = await Torneo.findAll({
-            order: [['id', 'DESC']]
-        });
+        const { rol, id: userId } = req.usuario;
+        const where = rol === 'ADMIN' ? { adminId: userId } : {};
+        const torneos = await Torneo.findAll({ where, order: [['id', 'DESC']] });
 
         // Agregar cantidad de equipos por torneo
         const torneosConStats = await Promise.all(
@@ -38,24 +45,29 @@ exports.listar = async (req, res) => {
 // OBTENER UN TORNEO POR ID
 // ============================================
 exports.obtenerPorId = async (req, res) => {
-    try {
-        const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-        const torneo = await Torneo.findByPk(id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
-
-        const totalEquipos = await Equipo.count({ where: { torneo_id: id } });
-
-        res.json({
-            ...torneo.toJSON(),
-            total_equipos: totalEquipos
-        });
-    } catch (error) {
-        console.error('❌ Error obteniendo torneo:', error);
-        res.status(500).json({ msg: 'Error obteniendo torneo' });
+    const torneo = await Torneo.findByPk(id);
+    if (!torneo) {
+      return res.status(404).json({ msg: 'Torneo no encontrado' });
     }
+
+    if (!esDuenoTorneo(req, torneo)) {
+    console.warn(`🚫 403 torneo ${id} adminId=${torneo.adminId} req.usuario.id=${req.usuario.id} rol=${req.usuario.rol}`);
+    return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+    }
+
+    const totalEquipos = await Equipo.count({ where: { torneo_id: id } });
+
+    res.json({
+      ...torneo.toJSON(),
+      total_equipos: totalEquipos
+    });
+  } catch (error) {
+    console.error('❌ Error obteniendo torneo:', error);
+    res.status(500).json({ msg: 'Error obteniendo torneo' });
+  }
 };
 
 // ============================================
@@ -107,7 +119,8 @@ exports.crear = async (req, res) => {
             costo_inscripcion: costo_inscripcion || 0,
             multa_amarilla: multa_amarilla || 0,
             multa_roja: multa_roja || 0,
-            estado: estado || 'inscripcion'
+            estado: estado || 'inscripcion',
+            adminId: req.usuario.id // Asignar el ID del usuario autenticado como admin del torneo
         });
 
         console.log(`✅ Torneo creado: ${nombre} ${anio}`);
@@ -140,9 +153,10 @@ exports.actualizar = async (req, res) => {
         } = req.body;
 
         const torneo = await Torneo.findByPk(id);
-        if (!torneo) {
-            return res.status(404).json({ msg: 'Torneo no encontrado' });
-        }
+        if (!torneo) return res.status(404).json({ msg: 'Torneo no encontrado' });
+
+        if (!esDuenoTorneo(req, torneo))
+        return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
 
         // Si cambia el nombre o año, verificar duplicado
         if (nombre && anio && (nombre !== torneo.nombre || anio !== torneo.anio)) {
@@ -202,6 +216,10 @@ exports.cambiarEstado = async (req, res) => {
             return res.status(404).json({ msg: 'Torneo no encontrado' });
         }
 
+        if (!esDuenoTorneo(req, torneo)) {
+        return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+        }
+
         await torneo.update({ estado });
 
         res.json({ msg: 'Estado actualizado', torneo });
@@ -226,6 +244,17 @@ exports.eliminar = async (req, res) => {
 
     if (rol === 'ADMIN' && torneo.adminId && torneo.adminId !== userId) {
       return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+    }
+
+    if (!esDuenoTorneo(req, torneo)) {
+    return res.status(403).json({ msg: 'No autorizado sobre este torneo' });
+    }
+
+    // Helper: verifica que el torneo pertenezca al ADMIN logueado
+    function esDuenoTorneo(req, torneo) {
+    if (!torneo) return false;
+    if (req.usuario.rol !== 'ADMIN') return true; // SUPER_ADMIN puede todo
+    return torneo.adminId === req.usuario.id;
     }
 
     const { sequelize } = require('../config/database');
