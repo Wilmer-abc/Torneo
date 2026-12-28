@@ -11,13 +11,14 @@ import { TabArbitrosComponent } from '../tabs/tab-arbitros/tab-arbitros.componen
 import { TabPosicionesComponent } from '../tabs/tab-posiciones/tab-posiciones.component';
 import { TabGoleadoresComponent } from '../tabs/tab-goleadores/tab-goleadores.component';
 import { TabMultasComponent } from '../tabs/tab-multas/tab-multas.component';
+import { TabPagosComponent } from '../tabs/tab-pagos/tab-pagos.component';
 
 @Component({
     selector: 'app-detalle-torneo',
     standalone: true,
     imports: [CommonModule, RouterLink, TabEquiposComponent, 
         TabPartidosComponent, TabHorariosComponent, TabArbitrosComponent, 
-        TabPosicionesComponent, TabGoleadoresComponent, TabMultasComponent],
+        TabPosicionesComponent, TabGoleadoresComponent, TabMultasComponent, TabPagosComponent],
     templateUrl: './detalle-torneo.component.html',
     styleUrl: './detalle-torneo.component.css'
 })
@@ -38,7 +39,8 @@ export class DetalleTorneoComponent implements OnInit {
         { id: 'posiciones', label: 'Posiciones', icon: '📊' },
         { id: 'goleadores', label: 'Goleadores', icon: '🥇' },
         { id: 'eliminatorias', label: 'Eliminatorias', icon: '🏆' },
-        { id: 'multas', label: 'Multas', icon: '💰' }
+        { id: 'multas', label: 'Multas', icon: '💰' },
+        { id: 'pagos', label: 'Pagos', icon: '💰' }
     ];
 
     constructor(

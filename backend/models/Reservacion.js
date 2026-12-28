@@ -1,3 +1,4 @@
+// reservacionesRoutes.js
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
 
@@ -37,6 +38,10 @@ const Reservacion = sequelize.define('reservaciones', {
         defaultValue: 'confirmada'
     },
     creadoPor: {
+        type: DataTypes.INTEGER,
+        allowNull: true
+    },
+    adminId: {
         type: DataTypes.INTEGER,
         allowNull: true
     }

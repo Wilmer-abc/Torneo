@@ -16,9 +16,9 @@ exports.listarUsuarios = async (req, res) => {
 
     let where;
     if (rol === 'SUPER_ADMIN') {
-      // SUPER_ADMIN solo ve dueños de torneo (ADMIN) y otros SUPER_ADMIN
-      where = { rol: ['ADMIN', 'SUPER_ADMIN'] };
-    } else if (rol === 'ADMIN') {
+      where = { rol: ['ADMIN', 'SUPER_ADMIN', 'PENDIENTE'] };
+    }
+    else if (rol === 'ADMIN') {
       where = { adminId: userId, rol: ['ARBITRO', 'ENCARGADO'] };
     } else {
       where = { adminId, rol: ['ARBITRO', 'ENCARGADO'] };

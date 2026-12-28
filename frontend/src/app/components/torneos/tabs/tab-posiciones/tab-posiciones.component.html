@@ -5,12 +5,20 @@
     <button class="btn-recalcular" (click)="recalcular()" [disabled]="recalcularLoading()">
       {{ recalcularLoading() ? 'Recalculando...' : '🔄 Recalcular' }}
     </button>
-  </div>
+
+    <button type="button" class="btn-export" (click)="exportarPNG()" [disabled]="exportando() || cargando()">
+      🖼️ PNG
+    </button>
+    <button type="button" class="btn-export" (click)="exportarPDF()" [disabled]="exportando() || cargando()">
+      📄 PDF
+    </button>
+      </div>
 
   <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
   <div class="loading" *ngIf="cargando()">Cargando tabla...</div>
 
-  <div class="tabla-container" *ngIf="!cargando() && tabla().length > 0">
+
+  <div #tablaExport class="tabla-container" *ngIf="!cargando() && tabla().length > 0">
     <table class="tabla-posiciones">
       <thead>
         <tr>
@@ -47,7 +55,7 @@
           <td>{{ f.dg > 0 ? '+' + f.dg : f.dg }}</td>
           <td class="col-puntos">{{ f.puntos }}</td>
           <td class="col-forma">
-            <div class="forma-badges" *ngIf="f.forma?.length">
+            <div class="forma-badges" *ngIf="f.forma.length">
               <span
                 *ngFor="let r of f.forma"
                 class="forma-badge"
@@ -56,12 +64,15 @@
                 {{ r }}
               </span>
             </div>
-            <span class="sin-forma" *ngIf="!f.forma?.length">—</span>
+            <span class="sin-forma" *ngIf="!f.forma.length">—</span>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+  <!-- <div class="tabla-container" *ngIf="!cargando() && tabla().length > 0">
+
+  </div> -->
 
   <div class="empty-state" *ngIf="!cargando() && tabla().length === 0">
     <span class="empty-icono">📊</span>

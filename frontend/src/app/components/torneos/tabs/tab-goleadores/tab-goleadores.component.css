@@ -1,3 +1,4 @@
+/*tab-goleadores.component.css*/
 .goleadores-wrapper {
   max-width: 1200px;
   margin: 0 auto;
@@ -220,4 +221,26 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+}
+
+.btn-export {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  background: #fff;
+  color: #1976d2;
+  border: 1.5px solid #90caf9;
+  transition: background 0.2s;
+}
+
+.btn-export:hover:not(:disabled) {
+  background: #e3f2fd;
+}
+
+.btn-export:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }

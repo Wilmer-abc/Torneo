@@ -2,6 +2,9 @@
 import { Component, Input, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PosicionesService, FilaPosicion } from '../../../../services/posiciones.service';
+import { ExportService, brandingDesdeTorneo, ReportBranding } from '../../../../services/export.service';
+import { TorneosService } from '../../../../services/torneos.service';
+import { ViewChild, ElementRef } from '@angular/core';
 
 @Component({
   selector: 'app-tab-posiciones',
@@ -10,6 +13,8 @@ import { PosicionesService, FilaPosicion } from '../../../../services/posiciones
   templateUrl: './tab-posiciones.component.html',
   styleUrl: './tab-posiciones.component.css'
 })
+
+
 export class TabPosicionesComponent implements OnInit {
 
   @Input() torneoId!: number;
@@ -19,10 +24,46 @@ export class TabPosicionesComponent implements OnInit {
   errorMsg = signal('');
   recalcularLoading = signal(false);
 
-  constructor(private posicionesService: PosicionesService) {}
+
+    @ViewChild('tablaExport') tablaExport!: ElementRef<HTMLElement>;
+    exportando = signal(false);
+    branding: ReportBranding = {};
+  constructor(private posicionesService: PosicionesService, private exportService: ExportService, private torneosService: TorneosService) {}
 
   ngOnInit(): void {
-    if (this.torneoId) this.cargar();
+    this.torneosService.obtener(this.torneoId).subscribe({
+      next: (t: any) => { this.branding = brandingDesdeTorneo(t, 'TABLA DE POSICIONES'); }
+    });
+  }
+
+  async exportarPNG(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPNG(
+        this.tablaExport.nativeElement,
+        `posiciones_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PNG');
+    } finally { this.exportando.set(false); }
+  }
+
+  async exportarPDF(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPDF(
+        this.tablaExport.nativeElement,
+        `posiciones_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PDF');
+    } finally { this.exportando.set(false); }
   }
 
   cargar(): void {

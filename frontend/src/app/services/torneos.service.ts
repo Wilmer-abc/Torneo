@@ -4,16 +4,24 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 export interface Torneo {
-    id?: number;
-    nombre: string;
-    anio: number;
-    fecha_inicio?: string;
-    fecha_fin?: string;
-    costo_inscripcion?: number;
-    multa_amarilla?: number;
-    multa_roja?: number;
-    estado?: string;
-    total_equipos?: number;
+  id?: number;
+  nombre: string;
+  anio: number;
+  fecha_inicio?: string;
+  fecha_fin?: string;
+  costo_inscripcion?: number;
+  multa_amarilla?: number;
+  multa_roja?: number;
+  estado?: string;
+  total_equipos?: number;
+  // Branding
+  logo_url?: string | null;
+  color_primario?: string;
+  color_secundario?: string;
+  watermark_url?: string | null;
+  titulo_reporte?: string | null;
+  subtitulo_reporte?: string | null;
+  adminId?: number;
 }
 
 @Injectable({ providedIn: 'root' })

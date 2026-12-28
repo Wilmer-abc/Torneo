@@ -94,22 +94,19 @@ exports.obtenerDashboard = async (req, res) => {
     const inicioMesStr = inicioMes.toISOString().slice(0, 10);
 
     const reservacionesHoy = await Reservacion.count({
-      where: { creadoPor: adminId, fecha: hoy }
+      where: { adminId, fecha: hoy }
     });
-
     const reservacionesPendientes = await Reservacion.count({
-      where: { creadoPor: adminId, estado: 'pendiente' }
+      where: { adminId, estado: 'pendiente' }
     });
-
     const proximasReservaciones = await Reservacion.findAll({
-      where: { creadoPor: adminId },
+      where: { adminId },
       order: [['fecha', 'ASC'], ['hora_inicio', 'ASC']],
       limit: 5
     });
-
     const ingresosReservacionesMes = await Reservacion.sum('costo', {
       where: {
-        creadoPor: adminId,
+        adminId,
         estado: 'confirmada',
         fecha: { [Op.gte]: inicioMesStr }
       }

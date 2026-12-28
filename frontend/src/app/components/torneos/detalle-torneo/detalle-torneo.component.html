@@ -89,6 +89,10 @@
         <app-tab-multas [torneoId]="torneo()!.id!"></app-tab-multas>
       </div>
 
+      <div *ngSwitchCase="'pagos'">
+        <app-tab-pagos [torneoId]="torneo()!.id!"></app-tab-pagos>
+      </div>
+
     </ng-container>
   </div>
 

@@ -78,6 +78,46 @@
       </div>
     </fieldset>
 
+    <fieldset class="branding-section">
+      <legend>🎨 Branding para reportes (opcional)</legend>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>URL del logo</label>
+          <input type="text" class="form-control" formControlName="logo_url" placeholder="https://.../logo.png">
+          <small>PNG con fondo transparente. Se muestra a 64px en los reportes.</small>
+        </div>
+        <div class="form-group">
+          <label>URL del watermark (opcional)</label>
+          <input type="text" class="form-control" formControlName="watermark_url" placeholder="https://.../marca.png">
+          <small>Se pinta tenue detrás de la tabla.</small>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Color primario</label>
+          <input type="color" class="form-control color-input" formControlName="color_primario">
+        </div>
+        <div class="form-group">
+          <label>Color secundario</label>
+          <input type="color" class="form-control color-input" formControlName="color_secundario">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Título del reporte (opcional)</label>
+          <input type="text" class="form-control" formControlName="titulo_reporte" placeholder="Ej: Tabla General de Posiciones">
+          <small>Si lo dejas vacío, cada tab usa su título por defecto.</small>
+        </div>
+        <div class="form-group">
+          <label>Subtítulo (opcional)</label>
+          <input type="text" class="form-control" formControlName="subtitulo_reporte" placeholder="Ej: Campaña 2026">
+        </div>
+      </div>
+    </fieldset>
+
     <!-- ACCIONES -->
     <div class="form-acciones">
       <button type="button" class="btn-cancelar" (click)="cancelar()">

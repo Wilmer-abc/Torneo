@@ -1,8 +1,11 @@
+/* tab-multas.component.css */
+
 .multas-wrapper {
   max-width: 1200px;
   margin: 0 auto;
 }
 
+/* ---------- Header ---------- */
 .multas-header {
   display: flex;
   justify-content: space-between;
@@ -47,15 +50,24 @@
   box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
 }
 
-.btn-recalcular {
+.btn-recalcular,
+.btn-toggle {
   padding: 8px 16px;
-  background: #1976d2;
-  color: #fff;
   border: none;
   border-radius: 8px;
   font-size: 0.85rem;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s;
+}
+
+.btn-recalcular {
+  background: #1976d2;
+  color: #fff;
+}
+
+.btn-recalcular:hover:not(:disabled) {
+  background: #1565c0;
 }
 
 .btn-recalcular:disabled {
@@ -63,7 +75,17 @@
   cursor: not-allowed;
 }
 
-/* Totales */
+.btn-toggle {
+  background: #fff;
+  color: #1976d2;
+  border: 1.5px solid #90caf9;
+}
+
+.btn-toggle:hover {
+  background: #e3f2fd;
+}
+
+/* ---------- Totales ---------- */
 .totales-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -99,9 +121,10 @@
 }
 
 .total-amarillas { border-left: 4px solid #fbc02d; }
-.total-rojas    { border-left: 4px solid #c62828; }
-.total-monto    { border-left: 4px solid #2e7d32; }
+.total-rojas     { border-left: 4px solid #c62828; }
+.total-monto     { border-left: 4px solid #2e7d32; }
 
+/* ---------- Alertas / loading ---------- */
 .alert-error {
   background: #ffebee;
   color: #c62828;
@@ -118,6 +141,7 @@
   color: #666;
 }
 
+/* ---------- Tablas ---------- */
 .tabla-container {
   background: #fff;
   border-radius: 12px;
@@ -125,19 +149,22 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
-.tabla-multas {
+.tabla-multas,
+.tabla-historial {
   width: 100%;
   border-collapse: collapse;
   font-size: 0.9rem;
-  min-width: 780px;
+  min-width: 900px;
 }
 
-.tabla-multas thead {
+.tabla-multas thead,
+.tabla-historial thead {
   background: #0d47a1;
   color: #fff;
 }
 
-.tabla-multas th {
+.tabla-multas th,
+.tabla-historial th {
   padding: 12px 10px;
   text-align: center;
   font-size: 0.75rem;
@@ -146,25 +173,33 @@
   letter-spacing: 0.5px;
 }
 
-.tabla-multas th.col-pos { width: 50px; }
-.tabla-multas th.col-jugador { text-align: left; min-width: 200px; }
-.tabla-multas th.col-equipo { text-align: left; min-width: 160px; }
+.tabla-multas th.col-pos,
+.tabla-historial th.col-pos { width: 50px; }
 
-.tabla-multas td {
+.tabla-multas th.col-jugador { text-align: left; min-width: 200px; }
+.tabla-multas th.col-equipo  { text-align: left; min-width: 160px; }
+.tabla-multas th.col-acciones { min-width: 170px; }
+
+.tabla-multas td,
+.tabla-historial td {
   padding: 10px;
   text-align: center;
   border-bottom: 1px solid #eceff1;
   color: #37474f;
+  vertical-align: middle;
 }
 
-.tabla-multas tbody tr:hover {
+.tabla-multas tbody tr:hover,
+.tabla-historial tbody tr:hover {
   background: #f5f7fa;
 }
 
-.tabla-multas tbody tr:last-child td {
+.tabla-multas tbody tr:last-child td,
+.tabla-historial tbody tr:last-child td {
   border-bottom: none;
 }
 
+/* ---------- Celda jugador ---------- */
 .jugador-cell {
   display: flex;
   align-items: center;
@@ -197,7 +232,7 @@
   color: #546e7a;
 }
 
-/* Tarjetas */
+/* ---------- Tarjetas ---------- */
 .col-tarj { width: 70px; }
 
 .tarj-badge {
@@ -220,13 +255,91 @@
   font-size: 0.85rem;
 }
 
-/* Total */
+/* ---------- Total ---------- */
 .col-total {
   font-weight: 700;
   color: #c62828;
   font-size: 0.95rem;
 }
 
+/* ---------- Botones acción (tabla viva) ---------- */
+.col-acciones {
+  white-space: nowrap;
+}
+
+.btn-pagar,
+.btn-cancelar {
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+  margin: 0 2px;
+}
+
+.btn-pagar {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1.5px solid #a5d6a7;
+}
+
+.btn-pagar:hover {
+  background: #c8e6c9;
+}
+
+.btn-cancelar {
+  background: #ffebee;
+  color: #c62828;
+  border: 1.5px solid #ef9a9a;
+}
+
+.btn-cancelar:hover {
+  background: #ffcdd2;
+}
+
+/* ---------- Historial ---------- */
+.historial-wrapper {
+  margin-top: 8px;
+}
+
+.historial-totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: #37474f;
+}
+
+.historial-totales span {
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #f5f7fa;
+  font-weight: 600;
+}
+
+/* Badges de estado en historial */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.estado-pendiente { background: #fff3e0; color: #e65100; }
+.estado-pagada    { background: #e8f5e9; color: #2e7d32; }
+.estado-cancelada { background: #ffebee; color: #c62828; }
+
+/* ---------- Empty state ---------- */
 .empty-state {
   text-align: center;
   padding: 60px 20px;
@@ -241,21 +354,42 @@
   margin-bottom: 10px;
 }
 
+/* ---------- Responsive ---------- */
 @media (max-width: 640px) {
   .totales-grid {
     grid-template-columns: 1fr;
   }
-  .tabla-multas {
+
+  .multas-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .multas-acciones {
+    flex-wrap: wrap;
+  }
+
+  .tabla-multas,
+  .tabla-historial {
     font-size: 0.8rem;
   }
+
   .tabla-multas th,
-  .tabla-multas td {
+  .tabla-multas td,
+  .tabla-historial th,
+  .tabla-historial td {
     padding: 8px 6px;
   }
+
   .jugador-nombre {
     max-width: 120px;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  .historial-totales {
+    flex-direction: column;
+    gap: 6px;
   }
 }

@@ -1,0 +1,279 @@
+/* tab-pagos.component.css */
+
+.pagos-wrapper {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+/* ---------- Header ---------- */
+.pagos-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.pagos-header h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  color: #0d47a1;
+}
+
+.btn-nuevo {
+  padding: 10px 18px;
+  background: #1976d2;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 2px 6px rgba(25, 118, 210, 0.25);
+}
+
+.btn-nuevo:hover {
+  background: #1565c0;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(25, 118, 210, 0.35);
+}
+
+/* ---------- Alertas / loading ---------- */
+.alert-error {
+  background: #ffebee;
+  color: #c62828;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  border-left: 4px solid #c62828;
+}
+
+.loading {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+}
+
+/* ---------- Totales ---------- */
+.totales {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+  color: #37474f;
+}
+
+.totales span {
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #f5f7fa;
+  font-weight: 600;
+}
+
+.totales span:nth-child(1) { border-left: 4px solid #1976d2; }
+.totales span:nth-child(2) { border-left: 4px solid #2e7d32; }
+.totales span:nth-child(3) { border-left: 4px solid #c62828; }
+
+/* ---------- Tabla ---------- */
+.tabla-pagos {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  min-width: 780px;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.tabla-pagos thead {
+  background: #0d47a1;
+  color: #fff;
+}
+
+.tabla-pagos th {
+  padding: 12px 10px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.tabla-pagos th:nth-child(3),
+.tabla-pagos th:nth-child(4),
+.tabla-pagos th:nth-child(5) {
+  text-align: center;
+}
+
+.tabla-pagos td {
+  padding: 10px;
+  border-bottom: 1px solid #eceff1;
+  color: #37474f;
+}
+
+.tabla-pagos td:nth-child(3),
+.tabla-pagos td:nth-child(4),
+.tabla-pagos td:nth-child(5) {
+  text-align: center;
+}
+
+.tabla-pagos tbody tr:hover {
+  background: #f5f7fa;
+}
+
+.tabla-pagos tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- Badges de estado de pago ---------- */
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.pago-sin_pago   { background: #ffebee; color: #c62828; }
+.pago-parcial    { background: #fff3e0; color: #e65100; }
+.pago-pagado     { background: #e8f5e9; color: #2e7d32; }
+.pago-exonerado  { background: #eceff1; color: #455a64; }
+
+/* ---------- Botón mini ---------- */
+.btn-mini {
+  padding: 6px 10px;
+  background: #e3f2fd;
+  color: #1976d2;
+  border: 1.5px solid #90caf9;
+  border-radius: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-mini:hover {
+  background: #bbdefb;
+  border-color: #1976d2;
+}
+
+/* ---------- Formulario inline ---------- */
+.form-inline {
+  margin-top: 16px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  border-left: 4px solid #1976d2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.form-inline h3 {
+  width: 100%;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: #0d47a1;
+}
+
+.form-inline input,
+.form-inline select {
+  padding: 8px 12px;
+  border: 1.5px solid #cfd8dc;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #37474f;
+  background: #fff;
+  min-width: 140px;
+}
+
+.form-inline input:focus,
+.form-inline select:focus {
+  outline: none;
+  border-color: #1976d2;
+  box-shadow: 0 0 0 3px rgba(25, 118, 210, 0.12);
+}
+
+.form-inline button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.form-inline button:first-of-type {
+  background: #2e7d32;
+  color: #fff;
+}
+
+.form-inline button:first-of-type:hover {
+  background: #1b5e20;
+}
+
+.form-inline button:last-of-type {
+  background: #fff;
+  color: #455a64;
+  border: 1.5px solid #cfd8dc;
+}
+
+.form-inline button:last-of-type:hover {
+  background: #eceff1;
+}
+
+/* ---------- Empty / responsive ---------- */
+@media (max-width: 640px) {
+  .pagos-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-nuevo {
+    width: 100%;
+    text-align: center;
+  }
+
+  .totales {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tabla-pagos {
+    font-size: 0.8rem;
+  }
+
+  .tabla-pagos th,
+  .tabla-pagos td {
+    padding: 8px 6px;
+  }
+
+  .form-inline {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .form-inline input,
+  .form-inline select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .form-inline button {
+    width: 100%;
+  }
+}

@@ -12,47 +12,59 @@
       <button class="btn-recalcular" (click)="recalcular()" [disabled]="recalcularLoading()">
         {{ recalcularLoading() ? 'Recalculando...' : '🔄 Recalcular' }}
       </button>
+
+      <button class="btn-export" (click)="exportarPNG()" [disabled]="exportando() || goleadores().length === 0">
+        🖼️ PNG
+      </button>
+      <button class="btn-export" (click)="exportarPDF()" [disabled]="exportando() || goleadores().length === 0">
+        📄 PDF
+       </button>
     </div>
   </div>
 
-  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
-  <div class="loading" *ngIf="cargando()">Cargando goleadores...</div>
+    <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+    <div class="loading" *ngIf="cargando()">Cargando goleadores...</div>
 
-  <div class="tabla-container" *ngIf="!cargando() && goleadores().length > 0">
+
+  <div #tablaExport class="tabla-container" *ngIf="!cargando() && goleadores().length > 0">
     <table class="tabla-goleadores">
-      <thead>
-        <tr>
-          <th class="col-pos">#</th>
-          <th class="col-jugador">Jugador</th>
-          <th class="col-equipo">Equipo</th>
-          <th>Posición</th>
-          <th>Dorsal</th>
-          <th>PJ</th>
-          <th>Goles</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let g of goleadores()" [class]="getRankClass(g.rank)">
-          <td class="col-pos">
-            <span class="pos-badge">{{ g.rank }}</span>
-          </td>
-          <td class="col-jugador">
-            <div class="jugador-cell">
-              <span class="jugador-avatar">{{ g.jugador.charAt(0).toUpperCase() }}</span>
-              <span class="jugador-nombre">{{ g.jugador }}</span>
-            </div>
-          </td>
-          <td class="col-equipo">{{ g.equipo }}</td>
-          <td>{{ g.posicion || '—' }}</td>
-          <td>{{ g.dorsal || '—' }}</td>
-          <td>{{ g.partidos }}</td>
-          <td class="col-goles">
-            <span class="goles-badge">{{ g.goles }}</span>
-          </td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+          <thead>
+            <tr>
+              <th class="col-pos">#</th>
+              <th class="col-jugador">Jugador</th>
+              <th class="col-equipo">Equipo</th>
+              <th>Posición</th>
+              <th>Dorsal</th>
+              <th>PJ</th>
+              <th>Goles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let g of goleadores()" [class]="getRankClass(g.rank)">
+              <td class="col-pos">
+                <span class="pos-badge">{{ g.rank }}</span>
+              </td>
+              <td class="col-jugador">
+                <div class="jugador-cell">
+                  <span class="jugador-avatar">{{ g.jugador.charAt(0).toUpperCase() }}</span>
+                  <span class="jugador-nombre">{{ g.jugador }}</span>
+                </div>
+              </td>
+              <td class="col-equipo">{{ g.equipo }}</td>
+              <td>{{ g.posicion || '—' }}</td>
+              <td>{{ g.dorsal || '—' }}</td>
+              <td>{{ g.partidos }}</td>
+              <td class="col-goles">
+                <span class="goles-badge">{{ g.goles }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+   </div>
+
+  <!-- <div class="tabla-container" *ngIf="!cargando() && goleadores().length > 0">
+    
+  </div> -->
 
   <div class="empty-state" *ngIf="!cargando() && goleadores().length === 0">
     <span class="empty-icono">⚽</span>

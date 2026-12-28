@@ -1,9 +1,11 @@
-// components/torneos/tab-goleadores/tab-goleadores.component.ts
-import { Component, Input, OnInit, signal } from '@angular/core';
+// tab-goleadores.component.ts
+import { Component, Input, OnInit, signal, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { GoleadoresService, Goleador } from '../../../../services/goleadores.service';
 import { EquiposService, Equipo } from '../../../../services/equipos.service';
+import { ExportService, brandingDesdeTorneo, ReportBranding } from '../../../../services/export.service';
+import { TorneosService } from '../../../../services/torneos.service';
 
 @Component({
   selector: 'app-tab-goleadores',
@@ -15,27 +17,33 @@ import { EquiposService, Equipo } from '../../../../services/equipos.service';
 export class TabGoleadoresComponent implements OnInit {
 
   @Input() torneoId!: number;
+  @ViewChild('tablaExport') tablaExport!: ElementRef<HTMLElement>;
+  branding: ReportBranding = {};
 
   goleadores = signal<Goleador[]>([]);
   equipos = signal<Equipo[]>([]);
   equipoFiltro = signal<number | null>(null);
-
   cargando = signal(true);
   errorMsg = signal('');
   recalcularLoading = signal(false);
+  exportando = signal(false);
 
+  
   constructor(
     private goleadoresService: GoleadoresService,
-    private equiposService: EquiposService
+    private equiposService: EquiposService,
+    private exportService: ExportService,
+    private torneosService: TorneosService
   ) {}
 
+  
   ngOnInit(): void {
-    if (this.torneoId) {
-      this.cargarEquipos();
-      this.cargar();
-    }
+    this.torneosService.obtener(this.torneoId).subscribe({
+      next: (t: any) => { this.branding = brandingDesdeTorneo(t, 'TABLA DE GOLEADORES'); }
+    });
   }
 
+  
   cargarEquipos(): void {
     this.equiposService.listarPorTorneo(this.torneoId).subscribe({
       next: (data) => this.equipos.set(data),
@@ -87,4 +95,35 @@ export class TabGoleadoresComponent implements OnInit {
     if (rank === 3) return 'rank-3';
     return '';
   }
+
+  async exportarPNG(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPNG(
+        this.tablaExport.nativeElement,
+        `goleadores_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PNG');
+    } finally { this.exportando.set(false); }
+  }
+
+  async exportarPDF(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPDF(
+        this.tablaExport.nativeElement,
+        `goleadores_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PDF');
+    } finally { this.exportando.set(false); }
+  }
+
 }

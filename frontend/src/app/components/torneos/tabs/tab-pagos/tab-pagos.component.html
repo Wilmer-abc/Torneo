@@ -1,0 +1,66 @@
+<div class="pagos-wrapper">
+  <div class="pagos-header">
+    <h2>💰 Pagos de Inscripción</h2>
+    <button class="btn-nuevo" (click)="abrirForm()">+ Registrar pago</button>
+
+    <button type="button" class="btn-export" (click)="exportarPNG()" [disabled]="exportando() || cargando()">
+      🖼️ PNG
+    </button>
+    <button type="button" class="btn-export" (click)="exportarPDF()" [disabled]="exportando() || cargando()">
+      📄 PDF
+    </button>
+  </div>
+
+  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+  <div class="loading" *ngIf="cargando()">Cargando pagos...</div>
+
+  <ng-container *ngIf="!cargando() && data() as d">
+    <div class="totales">
+      <span>Costo: {{ formatearMoneda(d.torneo.costo_inscripcion) }}</span>
+      <span>Recaudado: {{ formatearMoneda(d.totales.pagado) }}</span>
+      <span>Saldo: {{ formatearMoneda(d.totales.saldo) }}</span>
+    </div>
+
+   <ng-container *ngIf="!cargando() && data() as d">
+   <div #tablaExport class="tabla-container">
+    <table class="tabla-pagos">
+      <thead>
+        <tr>
+          <th>Equipo</th>
+          <th>Delegado</th>
+          <th>Pagado</th>
+          <th>Saldo</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of d.equipos">
+          <td>{{ e.equipo }}</td>
+          <td>{{ e.delegado }}</td>
+          <td>{{ formatearMoneda(e.total_pagado) }}</td>
+          <td>{{ formatearMoneda(e.saldo) }}</td>
+          <td><span class="badge" [class]="'pago-' + e.estado_pago">{{ e.estado_pago }}</span></td>
+          <td><button class="btn-mini" (click)="abrirForm(e)">+ Pago</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</ng-container>
+
+
+    <div class="form-inline" *ngIf="mostrarForm()">
+      <h3>Registrar pago</h3>
+      <input type="number" [(ngModel)]="nuevoPago.monto" placeholder="Monto">
+      <input type="date" [(ngModel)]="nuevoPago.fecha">
+      <select [(ngModel)]="nuevoPago.metodo_pago">
+        <option value="efectivo">Efectivo</option>
+        <option value="transferencia">Transferencia</option>
+        <option value="tarjeta">Tarjeta</option>
+      </select>
+      <input type="text" [(ngModel)]="nuevoPago.referencia" placeholder="Referencia (opcional)">
+      <button (click)="guardarPago()">Guardar</button>
+      <button (click)="mostrarForm.set(false)">Cancelar</button>
+    </div>
+  </ng-container>
+</div>

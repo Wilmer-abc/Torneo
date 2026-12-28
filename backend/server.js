@@ -1,40 +1,39 @@
 // server.js
+// server.js
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
-
-
 dotenv.config();
 
-// Importar rutas (las crearás después)
 const Usuario = require('./models/Usuario');
 const Reservacion = require('./models/Reservacion');
-const authRoutes = require('./routes/authRoutes');
-const usuariosRoutes = require('./routes/usuariosRoutes');
-const reservacionesRoutes = require('./routes/reservacionesRoutes');
 const Torneo = require('./models/Torneo');
 const Equipo = require('./models/Equipo');
 const Jugador = require('./models/Jugador');
 const InscripcionPublica = require('./models/InscripcionPublica');
 const HorarioDisponible = require('./models/HorarioDisponible');
 const Partido = require('./models/Partido');
+const Gol = require('./models/Gol');
+const Tarjeta = require('./models/Tarjeta');
+const Acta = require('./models/Acta');
+const Multa = require('./models/Multa');
+
+const authRoutes = require('./routes/authRoutes');
+const usuariosRoutes = require('./routes/usuariosRoutes');
+const reservacionesRoutes = require('./routes/reservacionesRoutes');
 const posicionesRoutes = require('./routes/posicionesRoutes');
 const goleadoresRoutes = require('./routes/goleadoresRoutes');
 const horariosRoutes = require('./routes/horariosRoutes');
 const partidosRoutes = require('./routes/partidosRoutes');
 const multasRoutes = require('./routes/multasRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
-
-const Gol = require('./models/Gol');
-const Tarjeta = require('./models/Tarjeta');
-const Acta = require('./models/Acta');
-
 const arbitrosRoutes = require('./routes/arbitrosRoutes');
 const actasRoutes = require('./routes/actasRoutes');
-
 const equiposRoutes = require('./routes/equiposRoutes');
 const inscripcionesRoutes = require('./routes/inscripcionesRoutes');
 const torneosRoutes = require('./routes/torneosRoutes');
+const pagosRoutes = require('./routes/pagosRoutes');
+
 const { conectarDB } = require('./config/database');
 
 
@@ -86,6 +85,9 @@ Acta.belongsTo(Partido, { foreignKey: 'partido_id', as: 'partido' });
 Acta.belongsTo(Usuario, { foreignKey: 'arbitro_id', as: 'arbitro' });
 Partido.hasOne(Acta, { foreignKey: 'partido_id', as: 'acta' });
 
+Multa.belongsTo(Jugador, { foreignKey: 'jugador_id', as: 'jugador' });
+Multa.belongsTo(Partido, { foreignKey: 'partido_id', as: 'partido' });
+Partido.hasMany(Multa, { foreignKey: 'partido_id', as: 'multas' });
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -111,7 +113,8 @@ app.use('/api/posiciones', posicionesRoutes);
 app.use('/api/goleadores', goleadoresRoutes);
 app.use('/api/multas', multasRoutes);
 app.use('/api/dashboard', dashboardRoutes);
-
+app.use('/api/pagos', pagosRoutes);
+app.use('/uploads', express.static('uploads'));
 
 // Ruta de prueba
 app.get('/', (req, res) => {

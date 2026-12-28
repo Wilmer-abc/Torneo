@@ -184,3 +184,40 @@ exports.registrarEquipo = async (req, res) => {
         res.status(500).json({ msg: 'Error registrando equipo', error: error.message });
     }
 };
+
+
+exports.estadoEquipoPorCodigo = async (req, res) => {
+  try {
+    const { codigo, equipoId } = req.params;
+
+    const inscripcion = await InscripcionPublica.findOne({ where: { codigo, activa: true } });
+    if (!inscripcion) return res.status(404).json({ msg: 'Código inválido' });
+
+    const equipo = await Equipo.findOne({
+      where: { id: equipoId, torneo_id: inscripcion.torneo_id }
+    });
+    if (!equipo) return res.status(404).json({ msg: 'Equipo no encontrado' });
+
+    const torneo = await Torneo.findByPk(inscripcion.torneo_id);
+    const pagos = await PagoEquipo.findAll({
+      where: { equipo_id: equipo.id, torneo_id: inscripcion.torneo_id, estado: 'confirmado' }
+    });
+    const pagado = pagos.reduce((s, p) => s + Number(p.monto || 0), 0);
+    const costo = Number(torneo.costo_inscripcion || 0);
+
+    res.json({
+      equipo: { id: equipo.id, nombre: equipo.nombre, estado_inscripcion: equipo.estado_inscripcion },
+      torneo: { nombre: torneo.nombre, costo_inscripcion: costo },
+      total_pagado: pagado,
+      saldo: Math.max(costo - pagado, 0),
+      estado_pago: pagado <= 0 ? 'sin_pago' : (pagado < costo ? 'parcial' : 'pagado'),
+      pagos: pagos.map(p => ({
+        id: p.id, monto: p.monto, fecha: p.fecha,
+        metodo_pago: p.metodo_pago, referencia: p.referencia
+      }))
+    });
+  } catch (error) {
+    console.error('❌ Error estado equipo:', error);
+    res.status(500).json({ msg: 'Error consultando estado' });
+  }
+};

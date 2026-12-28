@@ -29,8 +29,8 @@ router.post('/set-password', authSetPassword, setPasswordInicial);
 router.use(validarJWT);
 
 router.get('/', esAdmin, listarUsuarios);
-router.get('/:id/equipo', esAdmin, listarEquipoDeAdmin);
 router.get('/pendientes', esAdmin, listarPendientes);
+router.get('/:id/equipo', esAdmin, listarEquipoDeAdmin);
 
 // Crear árbitro/encargado en el tenant
 router.post('/tenant', esAdmin, crearUsuarioTenant);

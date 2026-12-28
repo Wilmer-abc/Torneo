@@ -8,7 +8,7 @@ const { esAdmin } = require('../middleware/roleMiddleware');
 const {
     listar,
     resumenSemana,
-    listarPorDia,      // 👈 ¿está importado?
+    listarPorDia,      
     crear,
     cancelar,
     reactivar,
@@ -23,7 +23,7 @@ router.use(validarJWT, esAdmin);
 // Específicas (van PRIMERO)
 router.get('/resumen', resumenSemana);
 router.get('/reportes', reportes);
-router.get('/dia/:fecha', listarPorDia);   // 👈 DEBE estar aquí, ANTES de '/:id'
+router.get('/dia/:fecha', listarPorDia);   
 
 // Generales
 router.get('/', listar);

@@ -1,3 +1,4 @@
+// reservacionesController.js
 const { Op, fn, col, literal } = require('sequelize');
 const Reservacion = require('../models/Reservacion');
 const Usuario = require('../models/Usuario');
@@ -22,43 +23,37 @@ function horaAMinutos(hora) {
 // LISTAR RESERVAS POR RANGO DE FECHAS
 // ============================================
 exports.listar = async (req, res) => {
-    try {
-        const { desde, hasta, estado } = req.query;
+  try {
+    const { desde, hasta, estado } = req.query;
+    const { rol, id: userId, adminId: userAdminId } = req.usuario;
 
-        if (!desde || !hasta) {
-            return res.status(400).json({ msg: 'Se requieren los parámetros desde y hasta' });
-        }
+    if (!desde || !hasta)
+      return res.status(400).json({ msg: 'Se requieren los parámetros desde y hasta' });
 
-        const where = {
-            fecha: { [Op.between]: [desde, hasta] }
-        };
+    const where = { fecha: { [Op.between]: [desde, hasta] } };
+    if (estado) where.estado = estado;
 
-        if (estado) {
-            where.estado = estado;
-        }
+    // Aislamiento por ADMIN
+    if (rol === 'ADMIN') where.adminId = userId;
+    else if (rol === 'ENCARGADO') where.adminId = userAdminId;
+    // SUPER_ADMIN: ve todo (sin filtro)
 
-        const reservas = await Reservacion.findAll({
-            where,
-            include: [{
-                model: Usuario,
-                as: 'creador',
-                attributes: ['id', 'nombre'],
-                required: false
-            }],
-            order: [['fecha', 'ASC'], ['hora_inicio', 'ASC']]
-        });
+    const reservas = await Reservacion.findAll({
+      where,
+      include: [{ model: Usuario, as: 'creador', attributes: ['id', 'nombre'], required: false }],
+      order: [['fecha', 'ASC'], ['hora_inicio', 'ASC']]
+    });
 
-        // Agregar día de la semana calculado
-        const reservasConDia = reservas.map(r => ({
-            ...r.toJSON(),
-            dia_semana: getDiaSemana(r.fecha)
-        }));
+    const reservasConDia = reservas.map(r => ({
+      ...r.toJSON(),
+      dia_semana: getDiaSemana(r.fecha)
+    }));
 
-        res.json(reservasConDia);
-    } catch (error) {
-        console.error('❌ Error listando reservaciones:', error);
-        res.status(500).json({ msg: 'Error listando reservaciones', error: error.message });
-    }
+    res.json(reservasConDia);
+  } catch (error) {
+    console.error('❌ Error listando reservaciones:', error);
+    res.status(500).json({ msg: 'Error listando reservaciones', error: error.message });
+  }
 };
 
 // ============================================
@@ -67,18 +62,19 @@ exports.listar = async (req, res) => {
 exports.resumenSemana = async (req, res) => {
     try {
         const { desde, hasta } = req.query;
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
 
-        if (!desde || !hasta) {
-            return res.status(400).json({ msg: 'Se requieren desde y hasta' });
-        }
+        if (!desde || !hasta)
+        return res.status(400).json({ msg: 'Se requieren desde y hasta' });
 
-        const reservas = await Reservacion.findAll({
-            where: {
-                fecha: { [Op.between]: [desde, hasta] },
-                estado: 'confirmada'
-            },
-            order: [['fecha', 'ASC'], ['hora_inicio', 'ASC']]
-        });
+        const where = {
+        fecha: { [Op.between]: [desde, hasta] },
+        estado: 'confirmada'
+        };
+        if (rol === 'ADMIN') where.adminId = userId;
+        else if (rol === 'ENCARGADO') where.adminId = userAdminId;
+
+        const reservas = await Reservacion.findAll({ where, order: [['fecha', 'ASC'], ['hora_inicio', 'ASC']] });
 
         // Agrupar por fecha
         const porFecha = {};
@@ -127,11 +123,13 @@ exports.resumenSemana = async (req, res) => {
 exports.listarPorDia = async (req, res) => {
     try {
         const { fecha } = req.params;
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
 
-        const reservas = await Reservacion.findAll({
-            where: { fecha, estado: 'confirmada' },
-            order: [['hora_inicio', 'ASC']]
-        });
+        const where = { fecha, estado: 'confirmada' };
+        if (rol === 'ADMIN') where.adminId = userId;
+        else if (rol === 'ENCARGADO') where.adminId = userAdminId;
+
+        const reservas = await Reservacion.findAll({ where, order: [['hora_inicio', 'ASC']] });
 
         // Calcular totales del día
         const totales = reservas.reduce((acc, r) => {
@@ -197,14 +195,15 @@ exports.crear = async (req, res) => {
         }
 
         const reserva = await Reservacion.create({
-            nombre,
-            telefono,
-            fecha,
-            hora_inicio,
-            hora_fin,
-            costo: costo || 0,
-            estado: 'confirmada',
-            creadoPor: req.usuario.id
+        nombre,
+        telefono,
+        fecha,
+        hora_inicio,
+        hora_fin,
+        costo: costo || 0,
+        estado: 'confirmada',
+        creadoPor: req.usuario.id,
+        adminId: req.usuario.rol === 'ENCARGADO' ? req.usuario.adminId : req.usuario.id
         });
 
         console.log(`✅ Reserva creada: ${nombre} - ${fecha} ${hora_inicio}`);
@@ -233,9 +232,15 @@ exports.cancelar = async (req, res) => {
         const { id } = req.params;
 
         const reserva = await Reservacion.findByPk(id);
-        if (!reserva) {
-            return res.status(404).json({ msg: 'Reserva no encontrada' });
-        }
+        if (!reserva) return res.status(404).json({ msg: 'Reserva no encontrada' });
+
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
+        const esDueno =
+        rol === 'SUPER_ADMIN' ||
+        (rol === 'ADMIN' && reserva.adminId === userId) ||
+        (rol === 'ENCARGADO' && reserva.adminId === userAdminId);
+
+        if (!esDueno) return res.status(403).json({ msg: 'No autorizado sobre esta reserva' });
 
         await reserva.update({ estado: 'cancelada' });
 
@@ -256,9 +261,15 @@ exports.reactivar = async (req, res) => {
         const { id } = req.params;
 
         const reserva = await Reservacion.findByPk(id);
-        if (!reserva) {
-            return res.status(404).json({ msg: 'Reserva no encontrada' });
-        }
+        if (!reserva) return res.status(404).json({ msg: 'Reserva no encontrada' });
+
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
+        const esDueno =
+        rol === 'SUPER_ADMIN' ||
+        (rol === 'ADMIN' && reserva.adminId === userId) ||
+        (rol === 'ENCARGADO' && reserva.adminId === userAdminId);
+
+        if (!esDueno) return res.status(403).json({ msg: 'No autorizado sobre esta reserva' });
 
         // Verificar que no haya conflicto
         const conflicto = await Reservacion.findOne({
@@ -294,9 +305,15 @@ exports.eliminar = async (req, res) => {
         const { id } = req.params;
 
         const reserva = await Reservacion.findByPk(id);
-        if (!reserva) {
-            return res.status(404).json({ msg: 'Reserva no encontrada' });
-        }
+        if (!reserva) return res.status(404).json({ msg: 'Reserva no encontrada' });
+
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
+        const esDueno =
+        rol === 'SUPER_ADMIN' ||
+        (rol === 'ADMIN' && reserva.adminId === userId) ||
+        (rol === 'ENCARGADO' && reserva.adminId === userAdminId);
+
+        if (!esDueno) return res.status(403).json({ msg: 'No autorizado sobre esta reserva' });
 
         await reserva.destroy();
 
@@ -313,17 +330,19 @@ exports.eliminar = async (req, res) => {
 exports.reportes = async (req, res) => {
     try {
         const { desde, hasta } = req.query;
+        const { rol, id: userId, adminId: userAdminId } = req.usuario;
 
-        if (!desde || !hasta) {
-            return res.status(400).json({ msg: 'Se requieren desde y hasta' });
-        }
+        if (!desde || !hasta)
+        return res.status(400).json({ msg: 'Se requieren desde y hasta' });
 
-        const reservas = await Reservacion.findAll({
-            where: {
-                fecha: { [Op.between]: [desde, hasta] },
-                estado: 'confirmada'
-            }
-        });
+        const where = {
+        fecha: { [Op.between]: [desde, hasta] },
+        estado: 'confirmada'
+        };
+        if (rol === 'ADMIN') where.adminId = userId;
+        else if (rol === 'ENCARGADO') where.adminId = userAdminId;
+
+        const reservas = await Reservacion.findAll({ where });
 
         // Totales generales
         const totales = {

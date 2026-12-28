@@ -18,82 +18,160 @@
       <button class="btn-recalcular" (click)="recalcular()" [disabled]="recalcularLoading()">
         {{ recalcularLoading() ? 'Recalculando...' : '🔄 Recalcular' }}
       </button>
+
+      <!-- Header: toggle historial -->
+      <button class="btn-toggle" (click)="toggleHistorial()">
+        {{ verHistorial() ? '← Volver a pendientes' : '📜 Ver historial' }}
+      </button>
+
+      <button type="button" class="btn-export" (click)="exportarPNG()" [disabled]="exportando() || cargando()">
+        🖼️ PNG
+      </button>
+      <button type="button" class="btn-export" (click)="exportarPDF()" [disabled]="exportando() || cargando()">
+        📄 PDF
+      </button>
     </div>
   </div>
 
-  <!-- Totales -->
-  <div class="totales-grid" *ngIf="!cargando() && multas().length > 0">
-    <div class="total-card total-amarillas">
-      <span class="total-icono">🟨</span>
-      <div>
-        <strong>{{ totales().amarillas }}</strong>
-        <small>Amarillas</small>
+  <!-- ===================== VISTA PENDIENTES (por defecto) ===================== -->
+  <ng-container *ngIf="!verHistorial()">
+
+    <!-- Totales -->
+    <div class="totales-grid" *ngIf="!cargando() && multas().length > 0">
+      <div class="total-card total-amarillas">
+        <span class="total-icono">🟨</span>
+        <div>
+          <strong>{{ totales().amarillas }}</strong>
+          <small>Amarillas</small>
+        </div>
+      </div>
+      <div class="total-card total-rojas">
+        <span class="total-icono">🟥</span>
+        <div>
+          <strong>{{ totales().rojas }}</strong>
+          <small>Rojas</small>
+        </div>
+      </div>
+      <div class="total-card total-monto">
+        <span class="total-icono">💰</span>
+        <div>
+          <strong>{{ formatearMoneda(totales().monto) }}</strong>
+          <small>Total en multas</small>
+        </div>
       </div>
     </div>
-    <div class="total-card total-rojas">
-      <span class="total-icono">🟥</span>
-      <div>
-        <strong>{{ totales().rojas }}</strong>
-        <small>Rojas</small>
-      </div>
+
+    <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+    <div class="loading" *ngIf="cargando()">Cargando multas...</div>
+
+
+    <div #tablaExport class="tabla-container" *ngIf="!cargando() && multas().length > 0">
+      <table class="tabla-multas">
+        <thead>
+          <tr>
+            <th class="col-pos">#</th>
+            <th class="col-jugador">Jugador</th>
+            <th class="col-equipo">Equipo</th>
+            <th>Dorsal</th>
+            <th class="col-tarj">🟨</th>
+            <th class="col-tarj">🟥</th>
+            <th>Monto 🟨</th>
+            <th>Monto 🟥</th>
+            <th class="col-total">Total</th>
+            <th class="col-acciones">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of multas(); let i = index">
+            <td class="col-pos">{{ i + 1 }}</td>
+            <td class="col-jugador">
+              <div class="jugador-cell">
+                <span class="jugador-avatar">{{ m.jugador.charAt(0).toUpperCase() }}</span>
+                <span class="jugador-nombre">{{ m.jugador }}</span>
+              </div>
+            </td>
+            <td class="col-equipo">{{ m.equipo }}</td>
+            <td>{{ m.dorsal || '—' }}</td>
+            <td class="col-tarj">
+              <span class="tarj-badge tarj-amarilla" *ngIf="m.amarillas > 0">{{ m.amarillas }}</span>
+              <span class="tarj-vacio" *ngIf="m.amarillas === 0">—</span>
+            </td>
+            <td class="col-tarj">
+              <span class="tarj-badge tarj-roja" *ngIf="m.rojas > 0">{{ m.rojas }}</span>
+              <span class="tarj-vacio" *ngIf="m.rojas === 0">—</span>
+            </td>
+            <td>{{ formatearMoneda(m.monto_amarillas) }}</td>
+            <td>{{ formatearMoneda(m.monto_rojas) }}</td>
+            <td class="col-total">{{ formatearMoneda(m.total) }}</td>
+
+            <!-- Tabla viva: botones de acción -->
+            <td class="col-acciones">
+              <button class="btn-pagar" (click)="pagar(m)">✅ Pagada</button>
+              <button class="btn-cancelar" (click)="cancelar(m)">❌ Cancelada</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
-    <div class="total-card total-monto">
-      <span class="total-icono">💰</span>
-      <div>
-        <strong>{{ formatearMoneda(totales().monto) }}</strong>
-        <small>Total en multas</small>
-      </div>
+
+
+
+
+    <div class="empty-state" *ngIf="!cargando() && multas().length === 0">
+      <span class="empty-icono">💸</span>
+      <p>No hay multas registradas aún</p>
     </div>
-  </div>
 
-  <div class="alert-error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
-  <div class="loading" *ngIf="cargando()">Cargando multas...</div>
+  </ng-container>
 
-  <div class="tabla-container" *ngIf="!cargando() && multas().length > 0">
-    <table class="tabla-multas">
-      <thead>
-        <tr>
-          <th class="col-pos">#</th>
-          <th class="col-jugador">Jugador</th>
-          <th class="col-equipo">Equipo</th>
-          <th>Dorsal</th>
-          <th class="col-tarj">🟨</th>
-          <th class="col-tarj">🟥</th>
-          <th>Monto 🟨</th>
-          <th>Monto 🟥</th>
-          <th class="col-total">Total</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr *ngFor="let m of multas(); let i = index">
-          <td class="col-pos">{{ i + 1 }}</td>
-          <td class="col-jugador">
-            <div class="jugador-cell">
-              <span class="jugador-avatar">{{ m.jugador.charAt(0).toUpperCase() }}</span>
-              <span class="jugador-nombre">{{ m.jugador }}</span>
-            </div>
-          </td>
-          <td class="col-equipo">{{ m.equipo }}</td>
-          <td>{{ m.dorsal || '—' }}</td>
-          <td class="col-tarj">
-            <span class="tarj-badge tarj-amarilla" *ngIf="m.amarillas > 0">{{ m.amarillas }}</span>
-            <span class="tarj-vacio" *ngIf="m.amarillas === 0">—</span>
-          </td>
-          <td class="col-tarj">
-            <span class="tarj-badge tarj-roja" *ngIf="m.rojas > 0">{{ m.rojas }}</span>
-            <span class="tarj-vacio" *ngIf="m.rojas === 0">—</span>
-          </td>
-          <td>{{ formatearMoneda(m.monto_amarillas) }}</td>
-          <td>{{ formatearMoneda(m.monto_rojas) }}</td>
-          <td class="col-total">{{ formatearMoneda(m.total) }}</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
+  <!-- ===================== VISTA HISTORIAL ===================== -->
+  <div *ngIf="verHistorial()" class="historial-wrapper">
+    <div class="historial-totales" *ngIf="totalesHistorial() as t">
+      <span>Pendientes: {{ t.pendientes }} ({{ formatearMoneda(t.monto_pendiente) }})</span>
+      <span>Pagadas: {{ t.pagadas }} ({{ formatearMoneda(t.monto_pagado) }})</span>
+      <span>Canceladas: {{ t.canceladas }} ({{ formatearMoneda(t.monto_cancelado) }})</span>
+      <span>Total: {{ t.total }} ({{ formatearMoneda(t.monto_total) }})</span>
+    </div>
 
-  <div class="empty-state" *ngIf="!cargando() && multas().length === 0">
-    <span class="empty-icono">💸</span>
-    <p>No hay multas registradas aún</p>
+    <div class="loading" *ngIf="cargando()">Cargando historial...</div>
+
+    <div #tablaHistorial class="tabla-container" *ngIf="!cargando() && historial().length > 0">
+      <table class="tabla-historial">
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Partido</th>
+            <th>Jugador</th>
+            <th>Equipo</th>
+            <th>Tipo</th>
+            <th>Monto</th>
+            <th>Estado</th>
+            <th>Fecha pago/canc.</th>
+            <th>Motivo</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let h of historial()">
+            <td>{{ h.partido_fecha }}</td>
+            <td>{{ h.local }} vs {{ h.visitante }}</td>
+            <td>{{ h.jugador }} ({{ h.dorsal || '-' }})</td>
+            <td>{{ h.equipo }}</td>
+            <td>{{ h.tipo }}</td>
+            <td>{{ formatearMoneda(h.monto) }}</td>
+            <td>
+              <span class="badge" [ngClass]="'estado-' + h.estado">{{ h.estado }}</span>
+            </td>
+            <td>{{ h.fecha_pago || h.fecha_cancelacion || '-' }}</td>
+            <td>{{ h.motivo_cancelacion || '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="empty-state" *ngIf="!cargando() && historial().length === 0">
+      <span class="empty-icono">📜</span>
+      <p>No hay registros en el historial</p>
+    </div>
   </div>
 
 </div>

@@ -1,3 +1,4 @@
+// reportes.component.ts
 import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -20,7 +21,7 @@ export class ReportesComponent implements OnInit {
     desde = signal('');
     hasta = signal('');
     reportes = signal<Reportes | null>(null);
-    reservas = signal<Reservacion[]>([]);       // 👈 guardamos las reservas
+    reservas = signal<Reservacion[]>([]);       
     cargando = signal(false);
     descargando = signal(false);
     errorMsg = signal('');

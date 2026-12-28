@@ -76,14 +76,10 @@ exports.obtenerPorId = async (req, res) => {
 exports.crear = async (req, res) => {
     try {
         const {
-            nombre,
-            anio,
-            fecha_inicio,
-            fecha_fin,
-            costo_inscripcion,
-            multa_amarilla,
-            multa_roja,
-            estado
+        nombre, anio, fecha_inicio, fecha_fin,
+        costo_inscripcion, multa_amarilla, multa_roja, estado,
+        logo_url, color_primario, color_secundario, watermark_url,
+        titulo_reporte, subtitulo_reporte
         } = req.body;
 
         // Validaciones
@@ -96,6 +92,23 @@ exports.crear = async (req, res) => {
                 msg: 'La fecha de inicio debe ser anterior a la fecha fin'
             });
         }
+
+        await torneo.update({
+        nombre: nombre || torneo.nombre,
+        anio: anio || torneo.anio,
+        fecha_inicio: fecha_inicio !== undefined ? fecha_inicio : torneo.fecha_inicio,
+        fecha_fin: fecha_fin !== undefined ? fecha_fin : torneo.fecha_fin,
+        costo_inscripcion: costo_inscripcion !== undefined ? costo_inscripcion : torneo.costo_inscripcion,
+        multa_amarilla: multa_amarilla !== undefined ? multa_amarilla : torneo.multa_amarilla,
+        multa_roja: multa_roja !== undefined ? multa_roja : torneo.multa_roja,
+        estado: estado || torneo.estado,
+        logo_url: logo_url !== undefined ? logo_url : torneo.logo_url,
+        color_primario: color_primario || torneo.color_primario,
+        color_secundario: color_secundario || torneo.color_secundario,
+        watermark_url: watermark_url !== undefined ? watermark_url : torneo.watermark_url,
+        titulo_reporte: titulo_reporte !== undefined ? titulo_reporte : torneo.titulo_reporte,
+        subtitulo_reporte: subtitulo_reporte !== undefined ? subtitulo_reporte : torneo.subtitulo_reporte
+        });
 
         // Verificar que no exista un torneo con el mismo nombre y año
         const existe = await Torneo.findOne({
@@ -142,14 +155,10 @@ exports.actualizar = async (req, res) => {
     try {
         const { id } = req.params;
         const {
-            nombre,
-            anio,
-            fecha_inicio,
-            fecha_fin,
-            costo_inscripcion,
-            multa_amarilla,
-            multa_roja,
-            estado
+        nombre, anio, fecha_inicio, fecha_fin,
+        costo_inscripcion, multa_amarilla, multa_roja, estado,
+        logo_url, color_primario, color_secundario, watermark_url,
+        titulo_reporte, subtitulo_reporte
         } = req.body;
 
         const torneo = await Torneo.findByPk(id);
@@ -176,14 +185,20 @@ exports.actualizar = async (req, res) => {
         }
 
         await torneo.update({
-            nombre: nombre || torneo.nombre,
-            anio: anio || torneo.anio,
-            fecha_inicio: fecha_inicio !== undefined ? fecha_inicio : torneo.fecha_inicio,
-            fecha_fin: fecha_fin !== undefined ? fecha_fin : torneo.fecha_fin,
-            costo_inscripcion: costo_inscripcion !== undefined ? costo_inscripcion : torneo.costo_inscripcion,
-            multa_amarilla: multa_amarilla !== undefined ? multa_amarilla : torneo.multa_amarilla,
-            multa_roja: multa_roja !== undefined ? multa_roja : torneo.multa_roja,
-            estado: estado || torneo.estado
+        nombre: nombre || torneo.nombre,
+        anio: anio || torneo.anio,
+        fecha_inicio: fecha_inicio !== undefined ? fecha_inicio : torneo.fecha_inicio,
+        fecha_fin: fecha_fin !== undefined ? fecha_fin : torneo.fecha_fin,
+        costo_inscripcion: costo_inscripcion !== undefined ? costo_inscripcion : torneo.costo_inscripcion,
+        multa_amarilla: multa_amarilla !== undefined ? multa_amarilla : torneo.multa_amarilla,
+        multa_roja: multa_roja !== undefined ? multa_roja : torneo.multa_roja,
+        estado: estado || torneo.estado,
+        logo_url: logo_url !== undefined ? logo_url : torneo.logo_url,
+        color_primario: color_primario || torneo.color_primario,
+        color_secundario: color_secundario || torneo.color_secundario,
+        watermark_url: watermark_url !== undefined ? watermark_url : torneo.watermark_url,
+        titulo_reporte: titulo_reporte !== undefined ? titulo_reporte : torneo.titulo_reporte,
+        subtitulo_reporte: subtitulo_reporte !== undefined ? subtitulo_reporte : torneo.subtitulo_reporte
         });
 
         console.log(`✏️ Torneo actualizado: ${torneo.nombre}`);

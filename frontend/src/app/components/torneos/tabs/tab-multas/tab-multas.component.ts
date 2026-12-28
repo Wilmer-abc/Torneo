@@ -4,6 +4,10 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MultasService, MultaJugador, MultasResp } from '../../../../services/multas.service';
 import { EquiposService, Equipo } from '../../../../services/equipos.service';
+import { MultaDetalle, HistorialResp } from '../../../../services/multas.service';
+import { ExportService, brandingDesdeTorneo, ReportBranding } from '../../../../services/export.service';
+import { TorneosService } from '../../../../services/torneos.service';
+import { ViewChild, ElementRef } from '@angular/core';
 
 @Component({
   selector: 'app-tab-multas',
@@ -15,6 +19,9 @@ import { EquiposService, Equipo } from '../../../../services/equipos.service';
 export class TabMultasComponent implements OnInit {
 
   @Input() torneoId!: number;
+  @ViewChild('tablaExport') tablaExport!: ElementRef<HTMLElement>;
+  exportando = signal(false);
+  branding: ReportBranding = {};
 
   multas = signal<MultaJugador[]>([]);
   totales = signal<{ amarillas: number; rojas: number; monto: number }>({ amarillas: 0, rojas: 0, monto: 0 });
@@ -29,14 +36,15 @@ export class TabMultasComponent implements OnInit {
 
   constructor(
     private multasService: MultasService,
-    private equiposService: EquiposService
+    private equiposService: EquiposService,
+    private exportService: ExportService,
+    private torneosService: TorneosService
   ) {}
 
   ngOnInit(): void {
-    if (this.torneoId) {
-      this.cargarEquipos();
-      this.cargar();
-    }
+    this.torneosService.obtener(this.torneoId).subscribe({
+      next: (t: any) => { this.branding = brandingDesdeTorneo(t, 'TABLA DE MULTAS'); }
+    });
   }
 
   cargarEquipos(): void {
@@ -86,7 +94,84 @@ export class TabMultasComponent implements OnInit {
     });
   }
 
-  formatearMoneda(monto: number): string {
-    return `Q${Number(monto || 0).toFixed(2)}`;
+  // en TabMultasComponent
+  verHistorial = signal(false);
+  historial = signal<MultaDetalle[]>([]);
+  totalesHistorial = signal<HistorialResp['totales'] | null>(null);
+  estadoFiltro = signal<string>('');
+
+  cargarHistorial(): void {
+    this.cargando.set(true);
+    this.multasService.obtenerHistorial(this.torneoId, {
+      equipoId: this.equipoFiltro() || undefined,
+      estado: this.estadoFiltro() || undefined
+    }).subscribe({
+      next: (resp) => {
+        this.historial.set(resp.historial);
+        this.totalesHistorial.set(resp.totales);
+        this.cargando.set(false);
+      },
+      error: (err) => {
+        this.cargando.set(false);
+        this.errorMsg.set(err?.error?.msg || 'Error cargando historial');
+      }
+    });
+  }
+
+  pagar(m: MultaJugador): void {
+    if (!confirm(`¿Marcar como pagadas las multas de ${m.jugador}?`)) return;
+    this.multasService.pagarJugador(this.torneoId, m.jugador_id).subscribe({
+      next: () => this.cargar(),
+      error: (err) => this.errorMsg.set(err?.error?.msg || 'Error')
+    });
+  }
+
+  cancelar(m: MultaJugador): void {
+    const motivo = prompt(`Motivo de cancelación para ${m.jugador}:`);
+    if (motivo === null) return;
+    this.multasService.cancelarJugador(this.torneoId, m.jugador_id, motivo).subscribe({
+      next: () => this.cargar(),
+      error: (err) => this.errorMsg.set(err?.error?.msg || 'Error')
+    });
+  }
+
+  toggleHistorial(): void {
+    const nuevo = !this.verHistorial();
+    this.verHistorial.set(nuevo);
+    if (nuevo) this.cargarHistorial();
+  }
+
+    formatearMoneda(monto: number): string {
+      return `Q${Number(monto || 0).toFixed(2)}`;
+    }
+
+    async exportarPNG(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPNG(
+        this.tablaExport.nativeElement,
+        `multas_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PNG');
+    } finally { this.exportando.set(false); }
+  }
+
+  async exportarPDF(): Promise<void> {
+    if (!this.tablaExport?.nativeElement || this.cargando()) return;
+    this.exportando.set(true);
+    try {
+      await this.exportService.exportarPDF(
+        this.tablaExport.nativeElement,
+        `multas_${this.torneoId}`,
+        this.branding,
+        1200
+      );
+    } catch (e: any) {
+      this.errorMsg.set(e?.message || 'No se pudo exportar PDF');
+    } finally { this.exportando.set(false); }
   }
 }
